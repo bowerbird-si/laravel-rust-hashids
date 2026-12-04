@@ -2,8 +2,8 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.2.4"
-commit = "3e3956636bc0d3659861a4d27f6e5a209a2f8e06"
+version = "0.2.6"
+commit = "1f7f588764c914e6abf4422ffcd0aca848cf0b9d"
 
 [package]
 name = "laravel-rust-hashids"
