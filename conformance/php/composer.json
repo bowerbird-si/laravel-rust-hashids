@@ -1,13 +1,28 @@
 {
     "name": "bowerbird-si/laravel-rust-hashids-conformance",
-    "description": "The PHP oracle for laravel-rust-hashids's conformance fixtures.",
+    "description": "The PHP oracle for laravel-rust-hashids's conformance fixtures: vinkla/hashids 14.0.0 and its library hashids/hashids 5.0.2.",
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": "^8.4",
+        "php": "^8.3",
+        "ext-mbstring": "*",
+        "hashids/hashids": "5.0.2",
+        "laravel/framework": "13.45.0",
         "vinkla/hashids": "14.0.0"
     },
+    "require-dev": {
+        "orchestra/testbench": "^11.0"
+    },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "platform-check": false
+    },
+    "autoload-dev": {
+        "files": [
+            "tests/Support.php"
+        ],
+        "psr-4": {
+            "Conformance\\": "tests/"
+        }
     }
 }

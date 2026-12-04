@@ -1,0 +1,767 @@
+{
+    "format_version": 1,
+    "group": "config",
+    "cases": [
+        {
+            "id": "shipped",
+            "ability": "laravel-hashids.config.default",
+            "description": "The config of a fresh application.",
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "default": "main",
+                            "connections": {
+                                "main": {
+                                    "salt": "",
+                                    "length": 0
+                                },
+                                "alternative": {
+                                    "salt": "your-salt-string",
+                                    "length": "your-length-integer"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "call": "manager_default_get",
+                    "php": {
+                        "ok": "main"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "main-values",
+            "ability": "laravel-hashids.config.connection.salt",
+            "description": "The shipped `main` connection: an empty salt and length 0.",
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        "hashids.connections.main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "salt": "",
+                            "length": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alternative-values",
+            "ability": "laravel-hashids.config.connections.alternative",
+            "description": "The shipped `alternative` connection holds example values.",
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        "hashids.connections.alternative"
+                    ],
+                    "php": {
+                        "ok": {
+                            "salt": "your-salt-string",
+                            "length": "your-length-integer"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-keys",
+            "ability": "laravel-hashids.config.connections",
+            "description": "The two shipped connection names.",
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        "hashids.connections"
+                    ],
+                    "php": {
+                        "ok": {
+                            "main": {
+                                "salt": "",
+                                "length": 0
+                            },
+                            "alternative": {
+                                "salt": "your-salt-string",
+                                "length": "your-length-integer"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "app-default-only",
+            "ability": "laravel-hashids.config.merge",
+            "description": "An application that sets only `default` keeps the package's connections.",
+            "app_config": {
+                "hashids": {
+                    "default": "alternative"
+                }
+            },
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "default": "alternative",
+                            "connections": {
+                                "main": {
+                                    "salt": "",
+                                    "length": 0
+                                },
+                                "alternative": {
+                                    "salt": "your-salt-string",
+                                    "length": "your-length-integer"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "call": "manager_default_get",
+                    "php": {
+                        "ok": "alternative"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "app-connections-replace",
+            "ability": "laravel-hashids.config.merge",
+            "description": "An application with its own `connections` replaces the package's.",
+            "app_config": {
+                "hashids": {
+                    "connections": {
+                        "main": {
+                            "salt": "app-salt"
+                        }
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "default": "main",
+                            "connections": {
+                                "main": {
+                                    "salt": "app-salt"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "alternative"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [alternative] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "app-connection-salt",
+            "ability": "laravel-hashids.config.merge",
+            "description": "A dotted key before boot has the same effect: the package's `connections` are replaced.",
+            "app_config": {
+                "hashids.connections.main.salt": "app-salt"
+            },
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "default": "main",
+                            "connections": {
+                                "main": {
+                                    "salt": "app-salt"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "app-extra-connection",
+            "ability": "laravel-hashids.config.connections",
+            "description": "An application adds a connection.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "alerts": {
+                        "salt": "alerts",
+                        "length": 8
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "default": "main",
+                            "connections": {
+                                "main": {
+                                    "salt": "",
+                                    "length": 0
+                                },
+                                "alerts": {
+                                    "salt": "alerts",
+                                    "length": 8
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "alerts"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "alerts",
+                            "min_hash_length": 8,
+                            "alphabet": "ExVQPyam0AJ8XG46O9vRZ7BrMbe35NYLzqoljKwpng1k",
+                            "seps": "fHsSucItiFCUhT",
+                            "guards": "WdD2",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": {
+                        "$step": 1
+                    },
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "yBdxV2J7"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "app-both-connections",
+            "ability": "laravel-hashids.config.connection.salt",
+            "description": "Two connections with different salts give different hashes.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "other": {
+                        "salt": "other-salt"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "other"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": {
+                        "$step": 2
+                    },
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "LR"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "length-numeric-string",
+            "ability": "laravel-hashids.config.connection.length",
+            "description": "A length given as a numeric string: the factory is strict, so it's rejected.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": "42"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Hashids\\Hashids::__construct(): Argument #2 ($minHashLength) must be of type int, string given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "length-placeholder",
+            "ability": "laravel-hashids.config.connections.alternative",
+            "description": "The shipped `alternative` connection fails on first use.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "alternative"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Hashids\\Hashids::__construct(): Argument #2 ($minHashLength) must be of type int, string given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "length-placeholder-as-default",
+            "ability": "laravel-hashids.config.connections.alternative",
+            "description": "The shipped `alternative` connection as the default connection.",
+            "app_config": {
+                "hashids.default": "alternative"
+            },
+            "steps": [
+                {
+                    "call": "manager_default_get",
+                    "php": {
+                        "ok": "alternative"
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Hashids\\Hashids::__construct(): Argument #2 ($minHashLength) must be of type int, string given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "length-negative",
+            "ability": "laravel-hashids.config.connection.length",
+            "description": "A negative length.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": -3
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": -3,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-custom",
+            "ability": "laravel-hashids.config.connection.alphabet",
+            "description": "A custom alphabet on a connection.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "this is my salt",
+                        "length": 30,
+                        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "this is my salt",
+                            "min_hash_length": 30,
+                            "alphabet": "5lj92odbkeyrqg136pw8mna0",
+                            "seps": "fhiutcsxz",
+                            "guards": "4v7",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "18apy3wlqkjvd5h1id7mn5ore2d06b"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-empty-string",
+            "ability": "laravel-hashids.config.connection.alphabet",
+            "description": "An empty alphabet string isn't the default alphabet.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0,
+                        "alphabet": ""
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet must contain at least 16 unique characters."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-with-space",
+            "ability": "laravel-hashids.config.connection.alphabet",
+            "description": "An alphabet with a space.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0,
+                        "alphabet": "a cdefghijklmnopqrstuvwxyz"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet can't contain spaces."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-null",
+            "ability": "laravel-hashids.config.connection.alphabet",
+            "description": "A null alphabet.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0,
+                        "alphabet": null
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Hashids\\Hashids::__construct(): Argument #3 ($alphabet) must be of type string, null given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-null",
+            "ability": "laravel-hashids.config.connection.salt",
+            "description": "A null salt.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": null,
+                        "length": 0
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Hashids\\Hashids::__construct(): Argument #1 ($salt) must be of type string, null given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-numeric",
+            "ability": "laravel-hashids.config.connection.salt",
+            "description": "A numeric salt: the factory is strict, so it's rejected.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": 12345,
+                        "length": 0
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Hashids\\Hashids::__construct(): Argument #1 ($salt) must be of type string, int given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-line-feed",
+            "ability": "laravel-hashids.config.connection.salt",
+            "description": "A salt that ends with a line feed, as one read from a file might.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "abc\n",
+                        "length": 0
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "ValueError",
+                            "message": "mb_ord(): Argument #1 ($string) must not be empty"
+                        },
+                        "diagnostics": [
+                            "Warning: Undefined array key 3",
+                            "Deprecated: mb_ord(): Passing null to parameter #1 ($string) of type string is deprecated"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "driver-key-in-config",
+            "ability": "laravel-hashids.config.connection.driver",
+            "description": "A connection config with a `driver` key, before any extension is registered.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "custom": {
+                        "driver": "custom",
+                        "salt": "x"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        "hashids.connections.custom"
+                    ],
+                    "php": {
+                        "ok": {
+                            "driver": "custom",
+                            "salt": "x"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "custom"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "x",
+                            "min_hash_length": 0,
+                            "alphabet": "KplxoezOvL4BmGYnMZVw90gQ2EXDJk63qW785yaRNP1j",
+                            "seps": "ShistUFfHITCcu",
+                            "guards": "bdAr",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

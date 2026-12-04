@@ -1,0 +1,1731 @@
+{
+  "group": "construct",
+  "cases": [
+    {
+      "id": "default",
+      "ability": "hashids.construct",
+      "description": "PHP's defaults: no salt, no minimum length, the default alphabet.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": []
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        }
+      ]
+    },
+    {
+      "id": "salt",
+      "ability": "hashids.construct.salt",
+      "description": "A salt changes the alphabet, the separators and the guards.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "this is my salt"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        }
+      ]
+    },
+    {
+      "id": "salt-and-min-length",
+      "ability": "hashids.construct.min-hash-length",
+      "description": "A minimum length of 8.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "this is my salt",
+            8
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-alphabet",
+      "ability": "hashids.construct.alphabet",
+      "description": "A custom alphabet.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-parameters",
+      "ability": "hashids.construct",
+      "description": "Salt, minimum length and alphabet together.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "my salt",
+            12,
+            "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-duplicates-ascii",
+      "ability": "hashids.construct.alphabet",
+      "description": "Duplicate characters are removed; the first occurrence stays.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "aabbccddeeffgghhiijjkkllmmnnoopp"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-duplicates-unicode",
+      "ability": "hashids.construct.alphabet",
+      "description": "A multibyte alphabet with a duplicate character.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "零0一1二2三3四4五5六6七7七8八9九"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            4231
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-cjk-min-length-9",
+      "ability": "hashids.encode",
+      "description": "The JavaScript Hashids vector with a CJK alphabet.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            9,
+            "零0一1二2三3四4五5六6七7七8八9九"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            4231
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-vietnamese",
+      "ability": "hashids.encode",
+      "description": "The JavaScript Hashids vector with a Vietnamese alphabet.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "áàãăâeéèêiíìĩoóòõôơuúùũưyýỳđ"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-cjk-and-salt",
+      "ability": "hashids.encode",
+      "description": "The JavaScript Hashids vector with a multibyte salt.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "世界",
+            0,
+            "áàãăâeéèêiíìĩoóòõôơuúùũưyýỳđ"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            9007199254740991
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-punctuation",
+      "ability": "hashids.construct.alphabet",
+      "description": "The default alphabet with punctuation.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-punctuation-only",
+      "ability": "hashids.construct.alphabet",
+      "description": "Punctuation only.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-provider-1",
+      "ability": "hashids.construct.seps",
+      "description": "One of PHP's own alphabets.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "cCsSfFhHuUiItT01"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-provider-2",
+      "ability": "hashids.construct.seps",
+      "description": "One of PHP's own alphabets.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abdegjklCFHISTUc"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-provider-3",
+      "ability": "hashids.construct.seps",
+      "description": "One of PHP's own alphabets.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abdegjklmnopqrSF"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-provider-4",
+      "ability": "hashids.construct.seps",
+      "description": "One of PHP's own alphabets.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abdegjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-empty",
+      "ability": "hashids.construct.alphabet-short",
+      "description": "An empty alphabet is too short.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-short",
+      "ability": "hashids.construct.alphabet-short",
+      "description": "Ten unique characters are too few.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "1234567890"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-fifteen-with-duplicates",
+      "ability": "hashids.construct.alphabet-short",
+      "description": "Fifteen unique characters with duplicates are still too few.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "1234567890abcdeeeeeeeeeee"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-fifteen-multibyte",
+      "ability": "hashids.construct.alphabet-short",
+      "description": "Fifteen multibyte characters are too few.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "áàãăâeéèêiíìĩoó"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-space",
+      "ability": "hashids.construct.alphabet-space",
+      "description": "An alphabet with a space.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "a cdefghijklmnopqrstuvwxyz"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-fifteen-with-space",
+      "ability": "hashids.construct.alphabet-space",
+      "description": "Fourteen characters and a space are fifteen unique: the length is reported first.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "1234567890abc f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-sixteen-with-space",
+      "ability": "hashids.construct.alphabet-space",
+      "description": "Fifteen characters and a space are sixteen unique: the space is reported.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "1234567890abcd f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-tab",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with tab is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\top"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-cr",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with cr is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\rop"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-nul",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with nul is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\u0000op"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-vt",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with vt is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\u000bop"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-ff",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with ff is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\fop"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-nbsp",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with nbsp is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm op"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-nel",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with nel is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklmop"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-emoji",
+      "ability": "hashids.construct.alphabet.whitespace-control",
+      "description": "An alphabet with emoji is accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm😀op"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-lf",
+      "ability": "hashids.multi-byte-split",
+      "description": "An alphabet with a line feed is accepted and splits wrongly.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\nop"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-257-unique",
+      "ability": "hashids.construct.alphabet.max-length",
+      "description": "257 unique characters are accepted.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклм"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-no-separators",
+      "ability": "hashids.construct.seps",
+      "description": "An alphabet without any separator character.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abdegjklmnopqrvw"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-no-separators-digits",
+      "ability": "hashids.construct.seps",
+      "description": "Digits and six letters, no separator character.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "0123456789abdegj"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-all-separators",
+      "ability": "hashids.construct.guards",
+      "description": "Sixteen characters with all fourteen separators: the guard comes from the separators.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "cCsSfFhHuUiItT01"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-all-separators-padded",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "The guard-from-separators alphabet with padding to 23.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "abc",
+            23,
+            "cfhistuCFHISTU01"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-spaces",
+      "ability": "hashids.construct.salt",
+      "description": "A salt of spaces.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "   "
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-punctuation",
+      "ability": "hashids.construct.salt",
+      "description": "A salt of punctuation.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-long",
+      "ability": "hashids.construct.salt",
+      "description": "A salt longer than the alphabet.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-multibyte",
+      "ability": "hashids.construct.salt",
+      "description": "A multibyte salt.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "!áàãăâ eéèê iíìĩ oóòõôơ uúùũư yýỳ đ"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-tab",
+      "ability": "hashids.construct.salt",
+      "description": "A salt with a tab.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a\tb"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-nul",
+      "ability": "hashids.construct.salt",
+      "description": "A salt with a NUL byte.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a\u0000b"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-cr",
+      "ability": "hashids.construct.salt",
+      "description": "A salt with a carriage return.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a\rb"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-lf-only",
+      "ability": "hashids.construct.salt.line-feed",
+      "description": "A salt that is one line feed.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "\n"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-lf-then-a",
+      "ability": "hashids.construct.salt.line-feed",
+      "description": "A salt that starts with a line feed.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "\na"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-a-then-lf",
+      "ability": "hashids.construct.salt.line-feed",
+      "description": "A salt that ends with a line feed crashes.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a\n"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-a-lf-b",
+      "ability": "hashids.construct.salt.line-feed",
+      "description": "A salt with a line feed in the middle crashes.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a\nb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-crlf",
+      "ability": "hashids.construct.salt.line-feed",
+      "description": "A salt with a Windows line ending crashes.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a\r\nb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-invalid-utf8-latin1",
+      "ability": "hashids.construct.salt",
+      "description": "A salt that isn't UTF-8: PHP detects ASCII and replaces the byte with a question mark.",
+      "steps": [
+        {
+          "call": "detect_encoding",
+          "args": [
+            {
+              "bytes_hex": "636166e9"
+            }
+          ]
+        },
+        {
+          "call": "construct",
+          "args": [
+            {
+              "bytes_hex": "636166e9"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt-invalid-utf8-ff",
+      "ability": "hashids.construct.salt",
+      "description": "A salt with a byte no text encoding knows.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            {
+              "bytes_hex": "ff"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alphabet-invalid-utf8-latin1",
+      "ability": "hashids.construct.alphabet-encoding",
+      "description": "An alphabet that isn't UTF-8 loses the byte the same way.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            {
+              "bytes_hex": "6162636465666768696a6b6c6de96f70"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-negative-one",
+      "ability": "hashids.construct.min-hash-length.limits",
+      "description": "A negative minimum length pads nothing.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            -1
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-negative-five",
+      "ability": "hashids.construct.min-hash-length.limits",
+      "description": "A larger negative minimum length.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            -5
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-one-million",
+      "ability": "hashids.construct.min-hash-length.limits",
+      "description": "A very large minimum length is stored as is.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            1000000
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": "h2"
+        }
+      ]
+    },
+    {
+      "id": "constants",
+      "ability": "hashids.constants",
+      "description": "The public constants.",
+      "steps": [
+        {
+          "call": "constants"
+        }
+      ]
+    },
+    {
+      "id": "math-backend",
+      "ability": "hashids.math.extension",
+      "description": "The math backend PHP picks in this lane.",
+      "steps": [
+        {
+          "call": "inspect"
+        }
+      ]
+    }
+  ]
+}

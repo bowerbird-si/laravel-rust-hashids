@@ -1,0 +1,1226 @@
+{
+    "format_version": 1,
+    "group": "helpers",
+    "cases": [
+        {
+            "id": "shuffle-vectors",
+            "ability": "hashids.shuffle",
+            "description": "Direct calls of the protected shuffle().",
+            "steps": [
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abcdefghijklmnopqrstuvwxyz",
+                        ""
+                    ],
+                    "php": {
+                        "ok": "abcdefghijklmnopqrstuvwxyz"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abcdefghijklmnopqrstuvwxyz",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "cebrfgisnvqtpkhulojzwaymdx"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abcdefghijklmnopqrstuvwxyz",
+                        "abc"
+                    ],
+                    "php": {
+                        "ok": "crihmklnbsqupfzywovdjaxegt"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abcdefghijklmnopqrstuvwxyz",
+                        "1234567890"
+                    ],
+                    "php": {
+                        "ok": "jelmrqzknfobcaduyvwhisptgx"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "ábčd",
+                        "ěf"
+                    ],
+                    "php": {
+                        "ok": "bdáč"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "",
+                        "x"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abc",
+                        ""
+                    ],
+                    "php": {
+                        "ok": "abc"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "世界",
+                        "界"
+                    ],
+                    "php": {
+                        "ok": "界世"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abcdefghijklmnopqrstuvwxyz",
+                        "a\nb"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "ValueError",
+                            "message": "mb_ord(): Argument #1 ($string) must not be empty"
+                        },
+                        "diagnostics": [
+                            "Warning: Undefined array key 2",
+                            "Deprecated: mb_ord(): Passing null to parameter #1 ($string) of type string is deprecated"
+                        ]
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abc",
+                        "\n"
+                    ],
+                    "php": {
+                        "ok": "bca"
+                    }
+                },
+                {
+                    "call": "shuffle",
+                    "args": [
+                        "abc",
+                        "\na"
+                    ],
+                    "php": {
+                        "ok": "bca"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "hash-vectors",
+            "ability": "hashids.hash",
+            "description": "Direct calls of the protected hash().",
+            "steps": [
+                {
+                    "call": "hash",
+                    "args": [
+                        0,
+                        "abc"
+                    ],
+                    "php": {
+                        "ok": "a"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        5,
+                        "0123456789"
+                    ],
+                    "php": {
+                        "ok": "5"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        "123",
+                        "xyz"
+                    ],
+                    "php": {
+                        "ok": "yyyzx"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        1,
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": "b"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        "18446744073709551615",
+                        "0123456789abcdefghij"
+                    ],
+                    "php": {
+                        "ok": "b53bjh07be4dj0f"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        "9223372036854775807",
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+                    ],
+                    "php": {
+                        "ok": "k0viXaIfiWh"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        0,
+                        "a"
+                    ],
+                    "php": {
+                        "ok": "a"
+                    }
+                },
+                {
+                    "call": "hash",
+                    "args": [
+                        "1000000000000",
+                        "01"
+                    ],
+                    "php": {
+                        "ok": "1110100011010100101001010001000000000000"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "unhash-vectors",
+            "ability": "hashids.unhash",
+            "description": "Direct calls of the protected unhash().",
+            "steps": [
+                {
+                    "call": "unhash",
+                    "args": [
+                        "",
+                        "abc"
+                    ],
+                    "php": {
+                        "ok": 0
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "a",
+                        "abc"
+                    ],
+                    "php": {
+                        "ok": "0"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "cba",
+                        "abc"
+                    ],
+                    "php": {
+                        "ok": "21"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "?",
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": "0"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "zzz",
+                        "0123456789abcdefghij"
+                    ],
+                    "php": {
+                        "ok": "0"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "jjjjjjjjjjjjjjjjjjjj",
+                        "0123456789abcdefghij"
+                    ],
+                    "php": {
+                        "ok": "104857599999999999999999999"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "lEW77X7g527",
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+                    ],
+                    "php": {
+                        "ok": "9649093539817732800"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "a?",
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": "0"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "",
+                        ""
+                    ],
+                    "php": {
+                        "ok": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": "multi-byte-split-vectors",
+            "ability": "hashids.multi-byte-split",
+            "description": "Direct calls of the protected multiByteSplit().",
+            "steps": [
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "abc"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a",
+                            "b",
+                            "c"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "áéíóú"
+                    ],
+                    "php": {
+                        "ok": [
+                            "á",
+                            "é",
+                            "í",
+                            "ó",
+                            "ú"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "世界"
+                    ],
+                    "php": {
+                        "ok": [
+                            "世",
+                            "界"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "a\nb"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a\n",
+                            "b"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "\n"
+                    ],
+                    "php": {
+                        "ok": [
+                            "\n"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "\n\n"
+                    ],
+                    "php": {
+                        "ok": [
+                            "\n\n"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "a\r\nb"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a",
+                            "\r\n",
+                            "b"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a",
+                            "b"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "a\u0000b"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a",
+                            "\u0000",
+                            "b"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        ""
+                    ],
+                    "php": {
+                        "ok": [
+                            ""
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "😀😃"
+                    ],
+                    "php": {
+                        "ok": [
+                            "😀",
+                            "😃"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "a\tb"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a",
+                            "\t",
+                            "b"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a",
+                            "b"
+                        ]
+                    }
+                },
+                {
+                    "call": "multi_byte_split",
+                    "args": [
+                        "a"
+                    ],
+                    "php": {
+                        "ok": [
+                            "a"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "math-bcmath",
+            "ability": "hashids.math",
+            "description": "PHP's own MathTest calls on the bcmath class, and a few edge cases.",
+            "steps": [
+                {
+                    "call": "new_math",
+                    "args": [
+                        "bcmath"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "add",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "1",
+                        "2"
+                    ],
+                    "php": {
+                        "ok": "3"
+                    }
+                },
+                {
+                    "call": "multiply",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "2",
+                        "6"
+                    ],
+                    "php": {
+                        "ok": "12"
+                    }
+                },
+                {
+                    "call": "divide",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "4",
+                        "2"
+                    ],
+                    "php": {
+                        "ok": "2"
+                    }
+                },
+                {
+                    "call": "mod",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615",
+                        "100"
+                    ],
+                    "php": {
+                        "ok": "15"
+                    }
+                },
+                {
+                    "call": "greater_than",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615",
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                },
+                {
+                    "call": "greater_than",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "9223372036854775807",
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": false
+                    }
+                },
+                {
+                    "call": "greater_than",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "9223372036854775807",
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "ok": false
+                    }
+                },
+                {
+                    "call": "intval",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "ok": 9223372036854775807
+                    }
+                },
+                {
+                    "call": "strval",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "18446744073709551615"
+                    }
+                },
+                {
+                    "call": "get",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        3
+                    ],
+                    "php": {
+                        "ok": 3
+                    }
+                },
+                {
+                    "call": "intval",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": 9223372036854775807
+                    }
+                },
+                {
+                    "call": "add",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        0,
+                        false
+                    ],
+                    "php": {
+                        "ok": "0"
+                    }
+                },
+                {
+                    "call": "mod",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "010",
+                        "100"
+                    ],
+                    "php": {
+                        "ok": "10"
+                    }
+                },
+                {
+                    "call": "get",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "010"
+                    ],
+                    "php": {
+                        "ok": "010"
+                    }
+                },
+                {
+                    "call": "divide",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "5",
+                        "0"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "DivisionByZeroError",
+                            "message": "Division by zero"
+                        }
+                    }
+                },
+                {
+                    "call": "mod",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "5",
+                        "0"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "DivisionByZeroError",
+                            "message": "Modulo by zero"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "math-gmp",
+            "ability": "hashids.math",
+            "description": "PHP's own MathTest calls on the gmp class, and a few edge cases.",
+            "steps": [
+                {
+                    "call": "new_math",
+                    "args": [
+                        "gmp"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "add",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "1",
+                        "2"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_add()"
+                        }
+                    }
+                },
+                {
+                    "call": "multiply",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "2",
+                        "6"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_mul()"
+                        }
+                    }
+                },
+                {
+                    "call": "divide",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "4",
+                        "2"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_div_q()"
+                        }
+                    }
+                },
+                {
+                    "call": "mod",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615",
+                        "100"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_mod()"
+                        }
+                    }
+                },
+                {
+                    "call": "greater_than",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615",
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_cmp()"
+                        }
+                    }
+                },
+                {
+                    "call": "greater_than",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "9223372036854775807",
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_cmp()"
+                        }
+                    }
+                },
+                {
+                    "call": "greater_than",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "9223372036854775807",
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_cmp()"
+                        }
+                    }
+                },
+                {
+                    "call": "intval",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_intval()"
+                        }
+                    }
+                },
+                {
+                    "call": "strval",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_strval()"
+                        }
+                    }
+                },
+                {
+                    "call": "get",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        3
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_init()"
+                        }
+                    }
+                },
+                {
+                    "call": "intval",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_intval()"
+                        }
+                    }
+                },
+                {
+                    "call": "add",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        0,
+                        false
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_add()"
+                        }
+                    }
+                },
+                {
+                    "call": "mod",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "010",
+                        "100"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_mod()"
+                        }
+                    }
+                },
+                {
+                    "call": "get",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "010"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_init()"
+                        }
+                    }
+                },
+                {
+                    "call": "divide",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "5",
+                        "0"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_div_q()"
+                        }
+                    }
+                },
+                {
+                    "call": "mod",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "5",
+                        "0"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined function Hashids\\Math\\gmp_mod()"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "shuffle-cache-grows",
+            "ability": "hashids.shuffle.cache",
+            "description": "Every lottery character a decode brings adds an entry to the shuffle cache.",
+            "steps": [
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 1
+                        }
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "gY"
+                    ],
+                    "php": {
+                        "ok": [
+                            0
+                        ]
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "o2fXhV"
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 5
+                        }
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 5
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "shuffle-cache-untouched-by-encode",
+            "ability": "hashids.shuffle.cache",
+            "description": "An encode also fills the cache, once per lottery character.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 1
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        2
+                    ],
+                    "php": {
+                        "ok": "k5"
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "interface",
+            "ability": "hashids.interface",
+            "description": "A Hashids implements HashidsInterface.",
+            "steps": [
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

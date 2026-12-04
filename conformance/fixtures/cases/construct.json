@@ -1,0 +1,3032 @@
+{
+    "format_version": 1,
+    "group": "construct",
+    "cases": [
+        {
+            "id": "default",
+            "ability": "hashids.construct",
+            "description": "PHP's defaults: no salt, no minimum length, the default alphabet.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt",
+            "ability": "hashids.construct.salt",
+            "description": "A salt changes the alphabet, the separators and the guards.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "this is my salt"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "this is my salt",
+                            "min_hash_length": 0,
+                            "alphabet": "5N6y2rljDQak4xgzn8ZR1oKYLmJpEbVq3OBv9WwXPMe7",
+                            "seps": "UHuhtcITCsFifS",
+                            "guards": "AdG0",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-and-min-length",
+            "ability": "hashids.construct.min-hash-length",
+            "description": "A minimum length of 8.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "this is my salt",
+                        8
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "this is my salt",
+                            "min_hash_length": 8,
+                            "alphabet": "5N6y2rljDQak4xgzn8ZR1oKYLmJpEbVq3OBv9WwXPMe7",
+                            "seps": "UHuhtcITCsFifS",
+                            "guards": "AdG0",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "gB0NV05e"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-alphabet",
+            "ability": "hashids.construct.alphabet",
+            "description": "A custom alphabet.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "6grmb4jyoqp3we7291k5v0nd",
+                            "seps": "cfhistuxz",
+                            "guards": "al8",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "j0f2hr"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "all-parameters",
+            "ability": "hashids.construct",
+            "description": "Salt, minimum length and alphabet together.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "my salt",
+                        12,
+                        "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "my salt",
+                            "min_hash_length": 12,
+                            "alphabet": "93vor5lkw2dbpj0mgan6q48y",
+                            "seps": "tifscuhxz",
+                            "guards": "71e",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "vq7ldi8fw15w"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-duplicates-ascii",
+            "ability": "hashids.construct.alphabet",
+            "description": "Duplicate characters are removed; the first occurrence stays.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "aabbccddeeffgghhiijjkkllmmnnoopp"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklmnop",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "ljflhe"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-duplicates-unicode",
+            "ability": "hashids.construct.alphabet",
+            "description": "A multibyte alphabet with a duplicate character.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "零0一1二2三3四4五5六6七7七8八9九"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "四4五5六6七78八9九",
+                            "seps": "零0一1二2",
+                            "guards": "三3",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        4231
+                    ],
+                    "php": {
+                        "ok": "77九58"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            4231
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-cjk-min-length-9",
+            "ability": "hashids.encode",
+            "description": "The JavaScript Hashids vector with a CJK alphabet.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        9,
+                        "零0一1二2三3四4五5六6七7七8八9九"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 9,
+                            "alphabet": "四4五5六6七78八9九",
+                            "seps": "零0一1二2",
+                            "guards": "三3",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        4231
+                    ],
+                    "php": {
+                        "ok": "5三77九58三九"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            4231
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-vietnamese",
+            "ability": "hashids.encode",
+            "description": "The JavaScript Hashids vector with a Vietnamese alphabet.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "áàãăâeéèêiíìĩoóòõôơuúùũưyýỳđ"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "êíìĩoóòõôơúùũưyýỳđ",
+                            "seps": "iuáàãăâe",
+                            "guards": "éè",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10
+                    ],
+                    "php": {
+                        "ok": "íóuđáìàúãỳăyâôeyiôuĩ"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-cjk-and-salt",
+            "ability": "hashids.encode",
+            "description": "The JavaScript Hashids vector with a multibyte salt.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "世界",
+                        0,
+                        "áàãăâeéèêiíìĩoóòõôơuúùũưyýỳđ"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "世界",
+                            "min_hash_length": 0,
+                            "alphabet": "đóĩưòơúùõôũýyoỳéèì",
+                            "seps": "uiáàãăâe",
+                            "guards": "êí",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        9007199254740991
+                    ],
+                    "php": {
+                        "ok": "óôòúỳưúoỳééưýy"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9007199254740991
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-punctuation",
+            "ability": "hashids.construct.alphabet",
+            "description": "The default alphabet with punctuation.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "wxyzABDEGJKLMNOPQRVWXYZ1234567890`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]",
+                            "seps": "cfhistuCFHISTUabdegjklm",
+                            "guards": "nopqrv",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "D7f/hw"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-punctuation-only",
+            "ability": "hashids.construct.alphabet",
+            "description": "Punctuation only.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "-_=+\\|'\";:/?.>,<{[}]",
+                            "seps": "`~!@#$%^&*",
+                            "guards": "()",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "'\"~;!\""
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-provider-1",
+            "ability": "hashids.construct.seps",
+            "description": "One of PHP's own alphabets.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "cCsSfFhHuUiItT01"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "01",
+                            "seps": "fhistuCFHISTU",
+                            "guards": "c",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "00h10i00"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-provider-2",
+            "ability": "hashids.construct.seps",
+            "description": "One of PHP's own alphabets.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abdegjklCFHISTUc"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjkl",
+                            "seps": "cCFHISTU",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "ljCbFd"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-provider-3",
+            "ability": "hashids.construct.seps",
+            "description": "One of PHP's own alphabets.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abdegjklmnopqrSF"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "egjklmnopqr",
+                            "seps": "FSab",
+                            "guards": "d",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "nqSjaq"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-provider-4",
+            "ability": "hashids.construct.seps",
+            "description": "One of PHP's own alphabets.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abdegjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "yzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "abdegjklmnopqr",
+                            "guards": "vwx",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "GAbDdR"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-empty",
+            "ability": "hashids.construct.alphabet-short",
+            "description": "An empty alphabet is too short.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        ""
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet must contain at least 16 unique characters."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-short",
+            "ability": "hashids.construct.alphabet-short",
+            "description": "Ten unique characters are too few.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "1234567890"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet must contain at least 16 unique characters."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-fifteen-with-duplicates",
+            "ability": "hashids.construct.alphabet-short",
+            "description": "Fifteen unique characters with duplicates are still too few.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "1234567890abcdeeeeeeeeeee"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet must contain at least 16 unique characters."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-fifteen-multibyte",
+            "ability": "hashids.construct.alphabet-short",
+            "description": "Fifteen multibyte characters are too few.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "áàãăâeéèêiíìĩoó"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet must contain at least 16 unique characters."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-space",
+            "ability": "hashids.construct.alphabet-space",
+            "description": "An alphabet with a space.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "a cdefghijklmnopqrstuvwxyz"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet can't contain spaces."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-fifteen-with-space",
+            "ability": "hashids.construct.alphabet-space",
+            "description": "Fourteen characters and a space are fifteen unique: the length is reported first.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "1234567890abc f"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet must contain at least 16 unique characters."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-sixteen-with-space",
+            "ability": "hashids.construct.alphabet-space",
+            "description": "Fifteen characters and a space are sixteen unique: the space is reported.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "1234567890abcd f"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "The Hashids alphabet can't contain spaces."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-tab",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with tab is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\top"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm\top",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfl"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-cr",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with cr is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\rop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm\rop",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfd"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-nul",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with nul is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\u0000op"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm\u0000op",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfo"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-vt",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with vt is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\u000bop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm\u000bop",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfm"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-ff",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with ff is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\fop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm\fop",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfo"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-nbsp",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with nbsp is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm op"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm op",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfm"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-nel",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with nel is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklmop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklmop",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfd"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-emoji",
+            "ability": "hashids.construct.alphabet.whitespace-control",
+            "description": "An alphabet with emoji is accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm😀op"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm😀op",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfl"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-lf",
+            "ability": "hashids.multi-byte-split",
+            "description": "An alphabet with a line feed is accepted and splits wrongly.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\nop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm\nop",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfb",
+                        "diagnostics": [
+                            "Warning: Undefined array key 10",
+                            "Warning: Undefined array key 10"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-257-unique",
+            "ability": "hashids.construct.alphabet.max-length",
+            "description": "257 unique characters are accepted.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклм"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "wxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклм",
+                            "seps": "cfhistuCFHISTU!\"#$%&'()*+,-./0123456789:;<=>?@ABDEGJKLMNOPQRVWXYZ[\\]^_",
+                            "guards": "`abdegjklmnopqrv",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "}ðfΥhÈ"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-no-separators",
+            "ability": "hashids.construct.seps",
+            "description": "An alphabet without any separator character.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abdegjklmnopqrvw"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "klmnopqrvw",
+                            "seps": "abdeg",
+                            "guards": "j",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "qqbmdl"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-no-separators-digits",
+            "ability": "hashids.construct.seps",
+            "description": "Digits and six letters, no separator character.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "0123456789abdegj"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "6789abdegj",
+                            "seps": "01234",
+                            "guards": "5",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "dj1e28"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-all-separators",
+            "ability": "hashids.construct.guards",
+            "description": "Sixteen characters with all fourteen separators: the guard comes from the separators.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "cCsSfFhHuUiItT01"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "01",
+                            "seps": "fhistuCFHISTU",
+                            "guards": "c",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10
+                    ],
+                    "php": {
+                        "ok": "10h10i00s100t010u110C000F1000H0110I1010"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-all-separators-padded",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "The guard-from-separators alphabet with padding to 23.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "abc",
+                        23,
+                        "cfhistuCFHISTU01"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "abc",
+                            "min_hash_length": 23,
+                            "alphabet": "10",
+                            "seps": "CSsUHctfiFIuT",
+                            "guards": "h",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        0,
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "0101010h00C0S10h1010101"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0,
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-spaces",
+            "ability": "hashids.construct.salt",
+            "description": "A salt of spaces.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "   "
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "   ",
+                            "min_hash_length": 0,
+                            "alphabet": "Yeq6v0rkZ8RJXzGpL5lMPQmgbd1VaA97Ew24noxDN3jy",
+                            "seps": "itCuIFUShscHfT",
+                            "guards": "WOBK",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "r3tRCe"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-punctuation",
+            "ability": "hashids.construct.salt",
+            "description": "A salt of punctuation.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "`~!@#$%^&*()-_=+\\|'\";:/?.>,<{[}]",
+                            "min_hash_length": 0,
+                            "alphabet": "4ZR957L0aQwrd1N3VjnyxPlem2GoJbqYvK68EApkWBMg",
+                            "seps": "ihHFtcSTCUusfI",
+                            "guards": "OXzD",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "LdhdHy"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-long",
+            "ability": "hashids.construct.salt",
+            "description": "A salt longer than the alphabet.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+                            "min_hash_length": 0,
+                            "alphabet": "zPZwqMvmJkBoRWYdNGLObaVgXE9p07l6rQD5K2Aj438n",
+                            "seps": "HcsStFfhUTiuCI",
+                            "guards": "1yex",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "v6cYsO"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-multibyte",
+            "ability": "hashids.construct.salt",
+            "description": "A multibyte salt.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "!áàãăâ eéèê iíìĩ oóòõôơ uúùũư yýỳ đ"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "!áàãăâ eéèê iíìĩ oóòõôơ uúùũư yýỳ đ",
+                            "min_hash_length": 0,
+                            "alphabet": "Oxdo3bpaBGqyLP5egN81zQKDv49kY7RjZr0lXW2MwVJA",
+                            "seps": "icIhtuFSUCHTsf",
+                            "guards": "nm6E",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "pYc2Iw"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-tab",
+            "ability": "hashids.construct.salt",
+            "description": "A salt with a tab.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a\tb"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "a\tb",
+                            "min_hash_length": 0,
+                            "alphabet": "jaVe0rzZwy7DqlM8E4OnR62Y9L3BXQvPxKmo5NgAdWJk",
+                            "seps": "fiSIHuhcstUCFT",
+                            "guards": "Gp1b",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "ag"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-nul",
+            "ability": "hashids.construct.salt",
+            "description": "A salt with a NUL byte.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a\u0000b"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "a\u0000b",
+                            "min_hash_length": 0,
+                            "alphabet": "zGpwvL2qJD6QadYPnMW9gr8l3b4V715OxyAEmoNXZK0k",
+                            "seps": "fsIuCcFiUtSHhT",
+                            "guards": "RjeB",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "Gn"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-cr",
+            "ability": "hashids.construct.salt",
+            "description": "A salt with a carriage return.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a\rb"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "a\rb",
+                            "min_hash_length": 0,
+                            "alphabet": "XOMoGKP8vlWeJrdb2A74Lj56aDNyVzgp9m3EBYqQ01Rk",
+                            "seps": "ituCIHSfUFhcsT",
+                            "guards": "wZxn",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "O3"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-lf-only",
+            "ability": "hashids.construct.salt.line-feed",
+            "description": "A salt that is one line feed.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "\n"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "\n",
+                            "min_hash_length": 0,
+                            "alphabet": "mDrqdz6OAZXx0VMQJG7l9wYg1LRK85va4nWEo2Nyk3PB",
+                            "seps": "fsSthFIiHTcUuC",
+                            "guards": "epjb",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "D5"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "qwsB"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-lf-then-a",
+            "ability": "hashids.construct.salt.line-feed",
+            "description": "A salt that starts with a line feed.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "\na"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "\na",
+                            "min_hash_length": 0,
+                            "alphabet": "8Nj9JzO2W35ldMPyG7wxvEbVYXpmLoQR0aK6kr4AgZDB",
+                            "seps": "SIUHTFstichufC",
+                            "guards": "q1en",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "N2"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "9QIw"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-a-then-lf",
+            "ability": "hashids.construct.salt.line-feed",
+            "description": "A salt that ends with a line feed crashes.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a\n"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "ValueError",
+                            "message": "mb_ord(): Argument #1 ($string) must not be empty"
+                        },
+                        "diagnostics": [
+                            "Warning: Undefined array key 1",
+                            "Deprecated: mb_ord(): Passing null to parameter #1 ($string) of type string is deprecated"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-a-lf-b",
+            "ability": "hashids.construct.salt.line-feed",
+            "description": "A salt with a line feed in the middle crashes.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a\nb"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "ValueError",
+                            "message": "mb_ord(): Argument #1 ($string) must not be empty"
+                        },
+                        "diagnostics": [
+                            "Warning: Undefined array key 2",
+                            "Deprecated: mb_ord(): Passing null to parameter #1 ($string) of type string is deprecated"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-crlf",
+            "ability": "hashids.construct.salt.line-feed",
+            "description": "A salt with a Windows line ending crashes.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a\r\nb"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "ValueError",
+                            "message": "mb_ord(): Argument #1 ($string) must not be empty"
+                        },
+                        "diagnostics": [
+                            "Warning: Undefined array key 3",
+                            "Deprecated: mb_ord(): Passing null to parameter #1 ($string) of type string is deprecated"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-invalid-utf8-latin1",
+            "ability": "hashids.construct.salt",
+            "description": "A salt that isn't UTF-8: PHP detects ASCII and replaces the byte with a question mark.",
+            "steps": [
+                {
+                    "call": "detect_encoding",
+                    "args": [
+                        {
+                            "bytes_hex": "636166e9"
+                        }
+                    ],
+                    "php": {
+                        "ok": "ASCII"
+                    }
+                },
+                {
+                    "call": "construct",
+                    "args": [
+                        {
+                            "bytes_hex": "636166e9"
+                        }
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "caf?",
+                            "min_hash_length": 0,
+                            "alphabet": "EdLJwXqZebgp0MBmrR79YlOj2A1Pk6yDVv3GN8KaQ5zo",
+                            "seps": "UsHStFhcIfCTui",
+                            "guards": "x4nW",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "dm"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "salt-invalid-utf8-ff",
+            "ability": "hashids.construct.salt",
+            "description": "A salt with a byte no text encoding knows.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        {
+                            "bytes_hex": "ff"
+                        }
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "?",
+                            "min_hash_length": 0,
+                            "alphabet": "OdZQy5pve2BKJoLPEaN904A1Xr6VwzY38xnk7qDWlMjR",
+                            "seps": "husSFCiTfctIUH",
+                            "guards": "Ggbm",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "do"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alphabet-invalid-utf8-latin1",
+            "ability": "hashids.construct.alphabet-encoding",
+            "description": "An alphabet that isn't UTF-8 loses the byte the same way.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        {
+                            "bytes_hex": "6162636465666768696a6b6c6de96f70"
+                        }
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "bdegjklm?op",
+                            "seps": "cfhi",
+                            "guards": "a",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfm"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-negative-one",
+            "ability": "hashids.construct.min-hash-length.limits",
+            "description": "A negative minimum length pads nothing.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        -1
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": -1,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-negative-five",
+            "ability": "hashids.construct.min-hash-length.limits",
+            "description": "A larger negative minimum length.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        -5
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": -5,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-one-million",
+            "ability": "hashids.construct.min-hash-length.limits",
+            "description": "A very large minimum length is stored as is.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        1000000
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": "h2",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 1000000,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "constants",
+            "ability": "hashids.constants",
+            "description": "The public constants.",
+            "steps": [
+                {
+                    "call": "constants",
+                    "php": {
+                        "ok": {
+                            "GUARD_DIV": 12,
+                            "SEP_DIV": {
+                                "php_float": "3.5"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "math-backend",
+            "ability": "hashids.math.extension",
+            "description": "The math backend PHP picks in this lane.",
+            "steps": [
+                {
+                    "call": "inspect",
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

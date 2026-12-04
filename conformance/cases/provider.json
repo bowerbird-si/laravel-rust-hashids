@@ -1,0 +1,362 @@
+{
+  "group": "provider",
+  "cases": [
+    {
+      "id": "resolve-manager",
+      "ability": "laravel-hashids.provider.manager",
+      "description": "`hashids` resolves to the manager.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids"
+          ]
+        },
+        {
+          "call": "handle_class",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "manager-is-singleton",
+      "ability": "laravel-hashids.provider.manager",
+      "description": "The manager is a singleton.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manager-alias",
+      "ability": "laravel-hashids.provider.manager",
+      "description": "The class name is an alias.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "Vinkla\\Hashids\\HashidsManager"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolve-connection",
+      "ability": "laravel-hashids.provider.connection",
+      "description": "`hashids.connection` resolves to the default connection.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "connection-alias",
+      "ability": "laravel-hashids.provider.connection",
+      "description": "The Hashids class name is an alias.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "Hashids\\Hashids"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-is-the-managers",
+      "ability": "laravel-hashids.provider.connection",
+      "description": "The bound connection is the manager's cached default connection.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-new-after-reconnect",
+      "ability": "laravel-hashids.provider.connection",
+      "description": "The binding is not a singleton: after a reconnect it resolves to the new instance.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "manager_reconnect",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-follows-default",
+      "ability": "laravel-hashids.provider.connection",
+      "description": "After the default changes, the binding resolves the new default.",
+      "app_config": {
+        "hashids.connections": {
+          "main": {
+            "salt": "",
+            "length": 0
+          },
+          "other": {
+            "salt": "other-salt"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "manager_default_set",
+          "args": [
+            "other"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "provides",
+      "ability": "laravel-hashids.provider.provides",
+      "description": "The provider's deferred services.",
+      "steps": [
+        {
+          "call": "provider_provides"
+        }
+      ]
+    },
+    {
+      "id": "publish-paths",
+      "ability": "laravel-hashids.config.publish",
+      "description": "What `vendor:publish` copies for this provider.",
+      "steps": [
+        {
+          "call": "provider_publish_paths"
+        }
+      ]
+    },
+    {
+      "id": "boot-sets-config",
+      "ability": "laravel-hashids.provider.boot",
+      "description": "The provider's boot merges the package config.",
+      "steps": [
+        {
+          "call": "config_get",
+          "args": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "register-binds-three",
+      "ability": "laravel-hashids.provider.register",
+      "description": "`register()` binds the factory, the manager and the default connection.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.connection"
+          ]
+        },
+        {
+          "call": "handle_class",
+          "target": {
+            "$step": 0
+          }
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 1
+            },
+            {
+              "handle": "h1"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "factory-singleton",
+      "ability": "laravel-hashids.provider.factory",
+      "description": "`registerFactory()` binds a singleton factory with its class alias.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "Vinkla\\Hashids\\HashidsFactory"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "composer-extra",
+      "ability": "laravel-hashids.provider.discovery",
+      "description": "The package's Composer extras: the provider for auto-discovery and the facade alias.",
+      "steps": [
+        {
+          "call": "provider_composer_extra"
+        }
+      ]
+    }
+  ]
+}

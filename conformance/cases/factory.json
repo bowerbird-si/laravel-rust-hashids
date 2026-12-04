@@ -1,0 +1,393 @@
+{
+  "group": "factory",
+  "cases": [
+    {
+      "id": "resolve",
+      "ability": "laravel-hashids.factory.make",
+      "description": "The container's factory.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "handle_class",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "make-full",
+      "ability": "laravel-hashids.factory.make",
+      "description": "PHP's own factory test.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "salt": "your-salt-string",
+              "length": 0,
+              "alphabet": "your-alphabet-string"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "make-empty",
+      "ability": "laravel-hashids.factory.get-config",
+      "description": "Every missing key takes its default.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {}
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        },
+        {
+          "call": "encode",
+          "target": {
+            "$step": 1
+          },
+          "args": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-missing-salt",
+      "ability": "laravel-hashids.factory.get-config",
+      "description": "A missing salt is the empty string.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "length": 8,
+              "alphabet": "your-alphabet-string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-missing-length",
+      "ability": "laravel-hashids.factory.get-config",
+      "description": "A missing length is 0.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "salt": "s",
+              "alphabet": "your-alphabet-string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-missing-alphabet",
+      "ability": "laravel-hashids.factory.get-config",
+      "description": "A missing alphabet is the default alphabet.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "salt": "s",
+              "length": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-extra-keys",
+      "ability": "laravel-hashids.factory.make",
+      "description": "Keys the factory ignores, such as the `name` the manager adds.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "salt": "s",
+              "length": 1,
+              "alphabet": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
+              "name": "main",
+              "driver": "x"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        },
+        {
+          "call": "encode",
+          "target": {
+            "$step": 1
+          },
+          "args": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-alphabet-empty",
+      "ability": "laravel-hashids.factory.make",
+      "description": "An empty alphabet string.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "alphabet": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-length-string",
+      "ability": "laravel-hashids.factory.make",
+      "description": "A numeric-string length: the factory is strict, so it's rejected.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "length": "42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-length-placeholder",
+      "ability": "laravel-hashids.factory.make",
+      "description": "The shipped example's length.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "length": "your-length-integer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-length-negative",
+      "ability": "laravel-hashids.factory.make",
+      "description": "A negative length.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "length": -1
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "make-salt-null",
+      "ability": "laravel-hashids.factory.make",
+      "description": "A null salt.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "salt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-length-null",
+      "ability": "laravel-hashids.factory.make",
+      "description": "A null length: the factory is strict, so it's rejected.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "factory_make",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "length": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-factory",
+      "ability": "laravel-hashids.factory.get-client",
+      "description": "The factory is a singleton.",
+      "steps": [
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "Vinkla\\Hashids\\HashidsFactory"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

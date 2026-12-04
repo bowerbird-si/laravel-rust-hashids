@@ -2,3 +2,5 @@
 /conformance/php/vendor
 /fuzz/target
 /fuzz/corpus/*/.*
+/conformance/fixtures/.lanes
+/conformance/php/.phpunit.cache

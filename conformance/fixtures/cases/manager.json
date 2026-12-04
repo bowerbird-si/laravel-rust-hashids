@@ -1,0 +1,1396 @@
+{
+    "format_version": 1,
+    "group": "manager",
+    "cases": [
+        {
+            "id": "class",
+            "ability": "laravel-hashids.manager.construct",
+            "description": "The container's `hashids` is a HashidsManager.",
+            "steps": [
+                {
+                    "call": "handle_class",
+                    "php": {
+                        "ok": "Vinkla\\Hashids\\HashidsManager"
+                    }
+                },
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "handle_class",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": "Conformance\\ProbeManager"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-default",
+            "ability": "laravel-hashids.manager.connection",
+            "description": "`connection()` with no argument is the default connection.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-empty-name",
+            "ability": "laravel-hashids.manager.connection.falsy-name",
+            "description": "An empty name is also the default connection.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        ""
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-named",
+            "ability": "laravel-hashids.manager.connection",
+            "description": "`connection('main')`.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-cached",
+            "ability": "laravel-hashids.manager.connection",
+            "description": "The same connection instance is returned twice.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connections-empty-at-start",
+            "ability": "laravel-hashids.manager.connections",
+            "description": "No connection is built until it's asked for.",
+            "steps": [
+                {
+                    "call": "manager_connections",
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connections",
+                    "php": {
+                        "ok": [
+                            "main"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-unknown",
+            "ability": "laravel-hashids.manager.connection",
+            "description": "An unknown name throws.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "nope"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [nope] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-zero-name",
+            "ability": "laravel-hashids.manager.connection.falsy-name",
+            "description": "`'0'` is falsy, so it's the default connection.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "0"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-zero-name-configured",
+            "ability": "laravel-hashids.manager.connection.falsy-name",
+            "description": "Even a connection named `0` isn't reached by its name.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "0": {
+                        "salt": "zero"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "0"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "config_get",
+                    "args": [
+                        "hashids.connections.0.salt"
+                    ],
+                    "php": {
+                        "ok": "zero"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-config",
+            "ability": "laravel-hashids.manager.connection-config",
+            "description": "`getConnectionConfig()` returns the config with its name.",
+            "steps": [
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "salt": "",
+                            "length": 0,
+                            "name": "main"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "salt": "",
+                            "length": 0,
+                            "name": "main"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-config-unknown",
+            "ability": "laravel-hashids.manager.connection-config",
+            "description": "An unknown name throws `Connection [x] not configured.`.",
+            "steps": [
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        "nope"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [nope] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-config-dotted",
+            "ability": "laravel-hashids.manager.connection-config",
+            "description": "The name is read with dot notation: both of these read a falsy value.",
+            "steps": [
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        "main.salt"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [main.salt] not configured."
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        "main.length"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [main.length] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-config-truthy-scalar",
+            "ability": "laravel-hashids.manager.named-config",
+            "description": "A dotted name that reads a non-empty string.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "app-salt"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        "main.salt"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "Cannot access offset of type string on string"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-config-array-value",
+            "ability": "laravel-hashids.manager.named-config",
+            "description": "A dotted name that reads a nested array passes as a connection config.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": {
+                            "nested": "x"
+                        },
+                        "length": 0
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection_config",
+                    "args": [
+                        "main.salt"
+                    ],
+                    "php": {
+                        "ok": {
+                            "nested": "x",
+                            "name": "main.salt"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-dot-name",
+            "ability": "laravel-hashids.manager.connection-config",
+            "description": "A connection literally named `a.b`.",
+            "app_config": {
+                "hashids.connections": {
+                    "a.b": {
+                        "salt": "dotted"
+                    },
+                    "a": {
+                        "salt": "a"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "a.b"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "reconnect",
+            "ability": "laravel-hashids.manager.reconnect",
+            "description": "`reconnect()` builds a new, equal instance.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_reconnect",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": false
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "disconnect",
+            "ability": "laravel-hashids.manager.disconnect",
+            "description": "`disconnect()` forgets the instance.",
+            "steps": [
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connections",
+                    "php": {
+                        "ok": [
+                            "main"
+                        ]
+                    }
+                },
+                {
+                    "call": "manager_disconnect",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_connections",
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 4
+                        }
+                    ],
+                    "php": {
+                        "ok": false
+                    }
+                }
+            ]
+        },
+        {
+            "id": "disconnect-unknown-name",
+            "ability": "laravel-hashids.manager.disconnect",
+            "description": "Disconnecting an unknown name is harmless.",
+            "steps": [
+                {
+                    "call": "manager_disconnect",
+                    "args": [
+                        "nope"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_connections",
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-get",
+            "ability": "laravel-hashids.manager.default-get",
+            "description": "`getDefaultConnection()`.",
+            "steps": [
+                {
+                    "call": "manager_default_get",
+                    "php": {
+                        "ok": "main"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-set",
+            "ability": "laravel-hashids.manager.default-set",
+            "description": "`setDefaultConnection()` writes the config; the next call uses the new default.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "other": {
+                        "salt": "other-salt"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_default_get",
+                    "php": {
+                        "ok": "main"
+                    }
+                },
+                {
+                    "call": "manager_default_set",
+                    "args": [
+                        "other"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_default_get",
+                    "php": {
+                        "ok": "other"
+                    }
+                },
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "encode",
+                        1
+                    ],
+                    "php": {
+                        "ok": "LR"
+                    }
+                },
+                {
+                    "call": "config_get",
+                    "args": [
+                        "hashids.default"
+                    ],
+                    "php": {
+                        "ok": "other"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "call-encode",
+            "ability": "laravel-hashids.manager.call",
+            "description": "`$manager->encode()` goes to the default connection.",
+            "steps": [
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "encode",
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "call-decode",
+            "ability": "laravel-hashids.manager.call",
+            "description": "`$manager->decode()`.",
+            "steps": [
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "decode",
+                        "o2fXhV"
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "call-encode-hex",
+            "ability": "laravel-hashids.manager.call",
+            "description": "`$manager->encodeHex()`.",
+            "steps": [
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "encodeHex",
+                        "deadbeef"
+                    ],
+                    "php": {
+                        "ok": "wpVL4j9g"
+                    }
+                },
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "decodeHex",
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "deadbeef"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "call-unknown-method",
+            "ability": "laravel-hashids.manager.call",
+            "description": "A method the connection doesn't have.",
+            "steps": [
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "nope"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "Error",
+                            "message": "Call to undefined method Hashids\\Hashids::nope()"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "call-connection",
+            "ability": "laravel-hashids.manager.connection",
+            "description": "`connection()` is a real method, not forwarded.",
+            "steps": [
+                {
+                    "call": "manager_call",
+                    "args": [
+                        "connection",
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "config",
+            "ability": "laravel-hashids.manager.config",
+            "description": "`getConfig()` is the config repository.",
+            "steps": [
+                {
+                    "call": "manager_config",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "config_get",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "hashids.default"
+                    ],
+                    "php": {
+                        "ok": "main"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "factory",
+            "ability": "laravel-hashids.manager.factory",
+            "description": "`getFactory()` is the container's factory.",
+            "steps": [
+                {
+                    "call": "manager_factory",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.factory"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "config-name",
+            "ability": "laravel-hashids.manager.config-name",
+            "description": "`getConfigName()`.",
+            "steps": [
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_config_name",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": "hashids"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "create-connection",
+            "ability": "laravel-hashids.manager.create-connection",
+            "description": "`createConnection()` hands the config, with `name`, to the factory.",
+            "steps": [
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_create_connection",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        {
+                            "salt": "s",
+                            "length": 0,
+                            "alphabet": "your-alphabet-string",
+                            "name": "x"
+                        }
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "s",
+                            "min_hash_length": 0,
+                            "alphabet": "rnelpgoa-y",
+                            "seps": "iuths",
+                            "guards": "b",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "named-config",
+            "ability": "laravel-hashids.manager.named-config",
+            "description": "`getNamedConfig()` for a configured name, an unknown one and the default.",
+            "steps": [
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_named_config",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "connections",
+                        "Connection",
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "salt": "",
+                            "length": 0,
+                            "name": "main"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_named_config",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "connections",
+                        "Connection",
+                        "nope"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [nope] not configured."
+                        }
+                    }
+                },
+                {
+                    "call": "manager_named_config",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "connections",
+                        "Connection",
+                        ""
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [] not configured."
+                        }
+                    }
+                },
+                {
+                    "call": "manager_named_config",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "default",
+                        "Default",
+                        ""
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Default [] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "named-config-missing",
+            "ability": "laravel-hashids.manager.named-config",
+            "description": "`getNamedConfig()` without a config array.",
+            "steps": [
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_named_config",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "nothing",
+                        "Nothing",
+                        "x"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Nothing [x] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "make-connection",
+            "ability": "laravel-hashids.manager.make-connection",
+            "description": "`makeConnection()` builds from the config.",
+            "steps": [
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_make_connection",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "make-connection-unknown",
+            "ability": "laravel-hashids.manager.make-connection",
+            "description": "`makeConnection()` with an unknown name.",
+            "steps": [
+                {
+                    "call": "manager_new",
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_make_connection",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        "nope"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [nope] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "extend-by-name",
+            "ability": "laravel-hashids.manager.extend",
+            "description": "An extension registered under a connection's name replaces it.",
+            "steps": [
+                {
+                    "call": "manager_extend",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Conformance\\ProbeHashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "bound:Vinkla\\Hashids\\HashidsManager:main:-:main",
+                            "min_hash_length": 0,
+                            "alphabet": "XzZvwoEVBRKY75pkOgG2bqdPrQJn94NeAlx6yWM1D38m",
+                            "seps": "scSFCuihIUTtHf",
+                            "guards": "0ajL",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "extend-by-driver",
+            "ability": "laravel-hashids.manager.extend",
+            "description": "An extension registered under a connection's `driver`.",
+            "app_config": {
+                "hashids.connections": {
+                    "custom": {
+                        "driver": "custom",
+                        "salt": "x"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_extend",
+                    "args": [
+                        "custom"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "custom"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 1
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Conformance\\ProbeHashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "bound:Vinkla\\Hashids\\HashidsManager:custom:custom:custom",
+                            "min_hash_length": 0,
+                            "alphabet": "LoVzwZEXBRKY75pkOgG2bqdPrQJn94NeAlx6yWM1D38m",
+                            "seps": "scSFCuihIUTtHf",
+                            "guards": "vja0",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "extend-name-before-driver",
+            "ability": "laravel-hashids.manager.extend",
+            "description": "An extension by name wins over one by driver: the salt shows no driver.",
+            "app_config": {
+                "hashids.connections": {
+                    "alerts": {
+                        "driver": "driver",
+                        "salt": "x"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "manager_extend",
+                    "args": [
+                        "alerts"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_extend",
+                    "args": [
+                        "driver"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        "alerts"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 2
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Conformance\\ProbeHashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "bound:Vinkla\\Hashids\\HashidsManager:alerts:driver:alerts",
+                            "min_hash_length": 0,
+                            "alphabet": "ZwXaVzEoBRKY75pkOgG2bqdPrQJn94NeAlx6yWM1D38m",
+                            "seps": "scSFCuihIUTtHf",
+                            "guards": "jLv0",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "extend-unused-driver",
+            "ability": "laravel-hashids.manager.extend",
+            "description": "A driver nobody configured.",
+            "steps": [
+                {
+                    "call": "manager_extend",
+                    "args": [
+                        "unused"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "manager_connections",
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        }
+    ]
+}

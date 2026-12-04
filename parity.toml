@@ -14,28 +14,546 @@ url = "https://github.com/vinkla/laravel-hashids"
 image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
 php = "8.4"
 
+# What the lock file resolves (conformance/php/composer.lock). The algorithm (hashids/hashids) and the
+# manager's inherited API (graham-campbell/manager) are followed through vinkla/hashids.
 [environment.packages]
+"graham-campbell/manager" = "v5.3.0"
+"hashids/hashids" = "5.0.2"
+"laravel/framework" = "v13.45.0"
+"orchestra/testbench" = "v11.3.1"
 "vinkla/hashids" = "14.0.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+# Both math backends are installed so the generator can run its two lanes (conformance/README.md).
+setup = "install-php-extensions gmp bcmath mbstring @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
+hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
-count = 0
+# The number of cases in conformance/fixtures/cases/*.json (conformance/README.md states the rule).
+count = 328
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-04
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# One row per upstream ability. Each row's comment says what the fixtures and tests must show.
+# Derived alphabet, separators and guards for default and custom parameters (`inspect`).
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of vinkla/hashids"
+id = "hashids.construct"
+upstream = "`new Hashids($salt = '', $minHashLength = 0, $alphabet = 'abcdefghij…')`"
 status = "planned"
 core = true
+
+# Empty, ASCII, multibyte, whitespace, long salts; invalid UTF-8 given as bytes.
+[[ability]]
+id = "hashids.construct.salt"
+upstream = "`$this->salt = mb_convert_encoding($salt, 'UTF-8', mb_detect_encoding($salt))`"
+status = "planned"
+core = true
+
+# `"\n"`, `"\na"`, `"a\n"`, `"a\nb"`, `"a\r\nb"`, single and multi-number.
+[[ability]]
+id = "hashids.construct.salt.line-feed"
+upstream = "A salt with LF: `multiByteSplit()` glues LF to the previous scalar"
+status = "planned"
+
+# 0, 1, 10, 23, 30, 999, 1000; decode of each.
+[[ability]]
+id = "hashids.construct.min-hash-length"
+upstream = "`$minHashLength` (padding and guards)"
+status = "planned"
+core = true
+
+# -1, -5, 100000, 2**31.
+[[ability]]
+id = "hashids.construct.min-hash-length.limits"
+upstream = "A negative value acts as 0; no upper bound"
+status = "planned"
+
+# Duplicates (ASCII and `零0一1…七7七8八9九`), custom alphabets, empty string.
+[[ability]]
+id = "hashids.construct.alphabet"
+upstream = "Default alphabet; `array_unique(multiByteSplit($alphabet))` keeps the first occurrence"
+status = "planned"
+core = true
+
+# Invalid UTF-8 and Latin-1 bytes as alphabet.
+[[ability]]
+id = "hashids.construct.alphabet-encoding"
+upstream = "`mb_convert_encoding($alphabet, 'UTF-8', mb_detect_encoding($alphabet))`"
+status = "planned"
+
+# `1234567890`, 15 unique plus duplicates, 15 multibyte characters.
+[[ability]]
+id = "hashids.construct.alphabet-short"
+upstream = "`mb_strlen($alphabet) < 16` throws `InvalidArgumentException`"
+status = "planned"
+
+# `a cdefghijklmnopqrstuvwxyz`; 15 unique plus a space.
+[[ability]]
+id = "hashids.construct.alphabet-space"
+upstream = "`mb_strpos($alphabet, ' ') !== false` throws `InvalidArgumentException`"
+status = "planned"
+
+# Tab, CR, NUL, VT, FF, NBSP, NEL in the alphabet; round trip of each.
+[[ability]]
+id = "hashids.construct.alphabet.whitespace-control"
+upstream = "Other whitespace and control characters are accepted (then break `decode` through `trim()`)"
+status = "planned"
+
+# 257 unique characters, 300 multibyte characters.
+[[ability]]
+id = "hashids.construct.alphabet.max-length"
+upstream = "No upper bound on alphabet size"
+status = "planned"
+
+# Alphabets without separator characters (`abdegjklmnopqrvw`, `0123456789abdegj`), with all 14, tiny ones.
+[[ability]]
+id = "hashids.construct.seps"
+upstream = "`$seps = 'cfhistuCFHISTU'`; intersection and difference; `SEP_DIV = 3.5` rebalancing"
+status = "planned"
+
+# `cCsSfFhHuUiItT01`, `cfhistuCFHISTU01` (alphabet `01`, guard `c`), default.
+[[ability]]
+id = "hashids.construct.guards"
+upstream = "`GUARD_DIV = 12`; guards from the alphabet, or from the separators when it has fewer than 3 characters"
+status = "planned"
+
+# Values read from the class.
+[[ability]]
+id = "hashids.constants"
+upstream = "Public `Hashids::GUARD_DIV = 12` and `Hashids::SEP_DIV = 3.5`"
+status = "planned"
+
+# Each operation on both backends, including values above `PHP_INT_MAX`.
+[[ability]]
+id = "hashids.math"
+upstream = "`MathInterface`: `add`, `multiply`, `divide`, `mod`, `greaterThan`, `intval`, `strval`, `get`; classes `Gmp` and `BCMath`"
+status = "planned"
+
+# Which backend a fresh instance reports in each lane; the message.
+[[ability]]
+id = "hashids.math.extension"
+upstream = "Protected `getMathExtension()`: GMP first, then BCMath, else `RuntimeException`"
+status = "planned"
+
+# PHP's 14 default and 14 custom vectors, zeros, 20 numbers, `PHP_INT_MAX`.
+[[ability]]
+id = "hashids.encode"
+upstream = "`encode(...$numbers)`"
+status = "planned"
+core = true
+
+# `[1, 2, 3]`, `['1', 2, '3']`, `[]`, `[1], [2]`.
+[[ability]]
+id = "hashids.encode.array"
+upstream = "`encode([1, 2, 3])`: one array argument is the number list"
+status = "planned"
+
+# `[5 => 1, 2 => 2]`, `[1 => 7]`.
+[[ability]]
+id = "hashids.encode.array-keys"
+upstream = "`foreach ($numbers as $i => $number)` uses the array's keys as `$i`"
+status = "planned"
+
+# Leading zeros, plus sign, spaces, `1e3`, Unicode digits; backend differences.
+[[ability]]
+id = "hashids.encode.numeric-string"
+upstream = "Digit strings such as `'123'`, `'01'`, `'9223372036854775807'`"
+status = "planned"
+
+# Empty calls.
+[[ability]]
+id = "hashids.encode.empty"
+upstream = "`encode()` and `encode([])` return `''`"
+status = "planned"
+
+# Each shape, including a warning for arrays and an `Error` for an object.
+[[ability]]
+id = "hashids.encode.invalid"
+upstream = "`ctype_digit((string) $number)` fails: negative, `'6B'`, `'123a'`, `null`, nested arrays return `''`"
+status = "planned"
+
+# `1.0`, `1.5`, `1e3`, `1e19`, `true`, `false`, `0x1A`.
+[[ability]]
+id = "hashids.encode.coercion"
+upstream = "Floats and bools are cast with `(string)`"
+status = "planned"
+
+# `i64::MAX`, `i64::MAX + 1`, `u64::MAX`, `u64::MAX + 1`, 39 digits, `u128::MAX`-range values.
+[[ability]]
+id = "hashids.encode.big"
+upstream = "Digit strings above `PHP_INT_MAX` through GMP or BCMath"
+status = "planned"
+
+# `i64::MAX`, `i64::MAX + 1`, `u64::MAX`, `2^1024 - 2^970 - 1`, `2^1024 - 2^970` in first and middle position; big value in last position (no separator).
+[[ability]]
+id = "hashids.encode.separator-saturate"
+upstream = "`$number %= (mb_ord($last, 'UTF-8') + $i)` uses native `%` on non-final numbers (Hashids.php:114)"
+status = "planned"
+
+# 1, 10, 23, 30, 999, 1000; one short of the length (single leading guard); decode of each.
+[[ability]]
+id = "hashids.encode.min-hash-length"
+upstream = "Guards on both sides and the padding loop with centred trimming"
+status = "planned"
+core = true
+
+# PHP's 16 vectors, 12 and 13 character boundaries, `0000000000000`, upper and lower case.
+[[ability]]
+id = "hashids.encode.hex"
+upstream = "`encodeHex($str)`: `chunk_split($str, 12)`, `hexdec('1' . $chunk)`"
+status = "planned"
+core = true
+
+# `z`, `0x1`, whitespace, `g`, empty.
+[[ability]]
+id = "hashids.encode.hex.invalid"
+upstream = "`ctype_xdigit($str)` fails or the string is empty: `''`"
+status = "planned"
+
+# Every encode vector, many numbers, `u64::MAX`, zero.
+[[ability]]
+id = "hashids.decode"
+upstream = "`decode(string $hash): array`"
+status = "planned"
+core = true
+
+# Wrong salt (including a decode that succeeds with other numbers), changed character, changed separator (`r912Gwjo8KRjYU8` / `r912Gwjo8KRjYc8`), guard in the middle, unknown character, length mismatch.
+[[ability]]
+id = "hashids.decode.invalid"
+upstream = "The re-encoded numbers differ from the hash: `[]`"
+status = "planned"
+core = true
+
+# Empty, whitespace-only, `"0"`.
+[[ability]]
+id = "hashids.decode.empty"
+upstream = "`trim($hash)` is falsy: `[]`"
+status = "planned"
+core = true
+
+# Each character on each side, NBSP and other Unicode whitespace (not trimmed), tab alphabet round trip.
+[[ability]]
+id = "hashids.decode.trim"
+upstream = "`trim($hash)` removes `\" \\t\\n\\r\\0\\x0B\"` from both ends"
+status = "planned"
+
+# Type of each value: `i64::MAX`, `i64::MAX + 1`, `u64::MAX`, `u64::MAX + 1`, 39 digits, 40 digits.
+[[ability]]
+id = "hashids.decode.big"
+upstream = "Values above `PHP_INT_MAX` come back as decimal strings"
+status = "planned"
+
+# PHP's 16 vectors, `0000000000000`, two chunks.
+[[ability]]
+id = "hashids.decode.hex"
+upstream = "`decodeHex(string $hash): string`"
+status = "planned"
+core = true
+
+# `Ewi5` (`encode(31, 31)` → `"ff"`), `encode(47)` → `"f"`, `encode(0)` → `""`, `[0x1ab, 0x1cd]` → `"abcd"`.
+[[ability]]
+id = "hashids.decode.hex.no-marker"
+upstream = "`mb_substr(dechex($number), 1)` without checking the `1` nibble or chunk lengths"
+status = "planned"
+
+# `decodeHex(encode(u64::MAX))`.
+[[ability]]
+id = "hashids.decode.hex.big-typeerror"
+upstream = "`dechex()` rejects a value above `PHP_INT_MAX`: `TypeError`"
+status = "planned"
+
+# Direct calls through a subclass: empty salt, short salt, long salt, multibyte, empty alphabet.
+[[ability]]
+id = "hashids.shuffle"
+upstream = "Protected `shuffle(string $alphabet, string $salt): string`"
+status = "planned"
+
+# Distinct salts through `decode()` grow the cache.
+[[ability]]
+id = "hashids.shuffle.cache"
+upstream = "`$this->shuffledAlphabets[$key]` keeps every non-empty shuffle salt, without eviction"
+status = "planned"
+
+# Direct calls with ints, strings above `PHP_INT_MAX`, zero, one-character alphabets.
+[[ability]]
+id = "hashids.hash"
+upstream = "Protected `hash(string $input, string $alphabet): string`"
+status = "planned"
+
+# Direct calls, including unknown characters on both backends and values above `PHP_INT_MAX`.
+[[ability]]
+id = "hashids.unhash"
+upstream = "Protected `unhash(string $input, string $alphabet): int|string`; an unknown character has position `false`"
+status = "planned"
+
+# ASCII, multibyte, LF, CR LF, NEL (U+0085), NUL, empty.
+[[ability]]
+id = "hashids.multi-byte-split"
+upstream = "Protected `multiByteSplit(string $string): array` (`preg_split('/(?!^)(?=.)/u')`)"
+status = "planned"
+
+# `instanceof HashidsInterface`.
+[[ability]]
+id = "hashids.interface"
+upstream = "`HashidsInterface`: `encode`, `decode`, `encodeHex`, `decodeHex`"
+status = "planned"
+
+# `getDefaultConnection()` on a fresh app.
+[[ability]]
+id = "laravel-hashids.config.default"
+upstream = "`'default' => 'main'` in `config/hashids.php`"
+status = "planned"
+core = true
+
+# Keys and values on a fresh app; a connection added by the app.
+[[ability]]
+id = "laravel-hashids.config.connections"
+upstream = "`'connections' => ['main' => […]]`: the named connection map"
+status = "planned"
+core = true
+
+# Values; resolving it throws `TypeError`.
+[[ability]]
+id = "laravel-hashids.config.connections.alternative"
+upstream = "The shipped `'alternative' => ['salt' => 'your-salt-string', 'length' => 'your-length-integer']`"
+status = "planned"
+
+# Missing key, empty, a salt.
+[[ability]]
+id = "laravel-hashids.config.connection.salt"
+upstream = "`'salt' => ''`"
+status = "planned"
+core = true
+
+# Missing key, `0`, `8`, `'42'`, `'your-length-integer'`.
+[[ability]]
+id = "laravel-hashids.config.connection.length"
+upstream = "`'length' => 0`"
+status = "planned"
+core = true
+
+# Missing key, a custom alphabet, `''`, the commented line's value.
+[[ability]]
+id = "laravel-hashids.config.connection.alphabet"
+upstream = "`'alphabet'` is commented out; the factory supplies the default"
+status = "planned"
+core = true
+
+# A config with `driver` after `extend()`.
+[[ability]]
+id = "laravel-hashids.config.connection.driver"
+upstream = "`Arr::get($config, 'driver')` selects an extension resolver in `makeConnection()`"
+status = "planned"
+
+# App config with only `default`; with its own `connections`; with `connections.main.salt`.
+[[ability]]
+id = "laravel-hashids.config.merge"
+upstream = "`mergeConfigFrom($source, 'hashids')` merges top-level keys with the app's config"
+status = "planned"
+
+# `vendor:publish` writes a file equal to the package's.
+[[ability]]
+id = "laravel-hashids.config.publish"
+upstream = "`$this->publishes([$source => config_path('hashids.php')])`"
+status = "planned"
+
+# A full config, each missing key, extra keys (`name`), empty `alphabet`; hash of each client.
+[[ability]]
+id = "laravel-hashids.factory.make"
+upstream = "`HashidsFactory::make(array $config): Hashids`"
+status = "planned"
+core = true
+
+# Effective config array for missing keys.
+[[ability]]
+id = "laravel-hashids.factory.get-config"
+upstream = "Protected `getConfig(array $config): array` with `Arr::get` defaults"
+status = "planned"
+
+# Client class and hash; a subclass overriding the hook.
+[[ability]]
+id = "laravel-hashids.factory.get-client"
+upstream = "Protected `getClient(array $config): Hashids` calls `new Hashids($salt, $length, $alphabet)`"
+status = "planned"
+
+# Instance class and interface.
+[[ability]]
+id = "laravel-hashids.manager.construct"
+upstream = "`new HashidsManager(Repository $config, HashidsFactory $factory)` (inherited constructor); `ManagerInterface`"
+status = "planned"
+
+# `main`, `alternative`, `null`, same instance twice; unknown name throws `InvalidArgumentException`.
+[[ability]]
+id = "laravel-hashids.manager.connection"
+upstream = "`connection(?string $name = null)`: built once per name, then cached"
+status = "planned"
+core = true
+
+# `''`, `'0'` with and without a `'0'` connection.
+[[ability]]
+id = "laravel-hashids.manager.connection.falsy-name"
+upstream = "`$name ?: $this->getDefaultConnection()`: `''` and `'0'` also mean the default"
+status = "planned"
+
+# A new, equal instance; `getConnections()` before and after.
+[[ability]]
+id = "laravel-hashids.manager.reconnect"
+upstream = "`reconnect(?string $name = null)`: disconnect, then connect"
+status = "planned"
+
+# Removed from `getConnections()`.
+[[ability]]
+id = "laravel-hashids.manager.disconnect"
+upstream = "`disconnect(?string $name = null)`"
+status = "planned"
+
+# Configured name, unknown name, `''`, `'0'`, literal dotted name.
+[[ability]]
+id = "laravel-hashids.manager.connection-config"
+upstream = "`getConnectionConfig(?string $name = null)` returns the config with `name`; `InvalidArgumentException` \"Connection [x] not configured.\""
+status = "planned"
+
+# Missing config, literal `a.b`, nested `connections.main.salt`, non-array truthy value.
+[[ability]]
+id = "laravel-hashids.manager.named-config"
+upstream = "Protected `getNamedConfig($type, $desc, $name)`: `Arr::get($data, $name)` with dot notation"
+status = "planned"
+
+# Extension by name wins over `driver`.
+[[ability]]
+id = "laravel-hashids.manager.make-connection"
+upstream = "Protected `makeConnection(string $name)`: extension by name, then by `driver`, then `createConnection()`"
+status = "planned"
+
+# Default; after `setDefaultConnection()`.
+[[ability]]
+id = "laravel-hashids.manager.default-get"
+upstream = "`getDefaultConnection(): string` reads `hashids.default`"
+status = "planned"
+core = true
+
+# `__call` uses the new default afterwards.
+[[ability]]
+id = "laravel-hashids.manager.default-set"
+upstream = "`setDefaultConnection(string $name)` writes `hashids.default`"
+status = "planned"
+
+# Custom connection by name and by `driver`; `$this` inside the closure.
+[[ability]]
+id = "laravel-hashids.manager.extend"
+upstream = "`extend(string $name, callable $resolver)`; a closure is bound to the manager"
+status = "planned"
+
+# Empty at start; keys after use; after `disconnect()`.
+[[ability]]
+id = "laravel-hashids.manager.connections"
+upstream = "`getConnections(): array` of instances built so far (empty before the first `connection()`)"
+status = "planned"
+
+# The repository returns `hashids.default`.
+[[ability]]
+id = "laravel-hashids.manager.config"
+upstream = "`getConfig(): Repository`"
+status = "planned"
+
+# Same instance as the container's `hashids.factory`.
+[[ability]]
+id = "laravel-hashids.manager.factory"
+upstream = "`getFactory(): HashidsFactory`"
+status = "planned"
+
+# `encode`, `decode`, `encodeHex`, `decodeHex` through the manager.
+[[ability]]
+id = "laravel-hashids.manager.call"
+upstream = "`__call($method, $parameters)` forwards to the default connection"
+status = "planned"
+core = true
+
+# The factory receives the config including `name`.
+[[ability]]
+id = "laravel-hashids.manager.create-connection"
+upstream = "Protected `createConnection(array $config)` calls `$this->factory->make($config)`"
+status = "planned"
+
+# Value.
+[[ability]]
+id = "laravel-hashids.manager.config-name"
+upstream = "Protected `getConfigName(): string` is `'hashids'`"
+status = "planned"
+
+# The three container entries after boot.
+[[ability]]
+id = "laravel-hashids.provider.register"
+upstream = "`HashidsServiceProvider::register()` calls `registerFactory()`, `registerManager()`, `registerBindings()`"
+status = "planned"
+core = true
+
+# `hashids` config present after boot; publishing tag registered.
+[[ability]]
+id = "laravel-hashids.provider.boot"
+upstream = "`boot()` calls `setupConfig()`"
+status = "planned"
+
+# Same instance twice; both names resolve to it.
+[[ability]]
+id = "laravel-hashids.provider.factory"
+upstream = "`registerFactory()`: singleton `hashids.factory`, alias `HashidsFactory::class`"
+status = "planned"
+
+# Same instance twice; both names resolve to it.
+[[ability]]
+id = "laravel-hashids.provider.manager"
+upstream = "`registerManager()`: singleton `hashids`, alias `HashidsManager::class`"
+status = "planned"
+core = true
+
+# Resolves the default connection; a new instance after `reconnect()`; follows a changed default.
+[[ability]]
+id = "laravel-hashids.provider.connection"
+upstream = "`registerBindings()`: binding `hashids.connection` (not a singleton), alias `Hashids\\Hashids::class`; resolves `connection()`"
+status = "planned"
+core = true
+
+# Value.
+[[ability]]
+id = "laravel-hashids.provider.provides"
+upstream = "`provides()` lists `hashids`, `hashids.factory`, `hashids.connection`"
+status = "planned"
+
+# The provider is registered on package discovery.
+[[ability]]
+id = "laravel-hashids.provider.discovery"
+upstream = "Composer `extra.laravel.providers` lists the provider"
+status = "planned"
+
+# Each call through the facade; root class is `HashidsManager`.
+[[ability]]
+id = "laravel-hashids.facade"
+upstream = "`Facades\\Hashids` (`getFacadeAccessor()` is `'hashids'`): `encode`, `decode`, `encodeHex`, `decodeHex`"
+status = "planned"
+core = true
+
+# No argument (default), named, unknown name.
+[[ability]]
+id = "laravel-hashids.facade.connection"
+upstream = "`Hashids::connection(string|null $name = null)`"
+status = "planned"
+core = true
+
+# Each call through the facade.
+[[ability]]
+id = "laravel-hashids.facade.manager-methods"
+upstream = "Other public manager methods through the facade: `getDefaultConnection()`, `setDefaultConnection()`, `getConnections()`, `reconnect()`, …"
+status = "planned"
+
+# The alias resolves to the facade.
+[[ability]]
+id = "laravel-hashids.facade.alias"
+upstream = "Composer `extra.laravel.aliases`: `Hashids`"
+status = "planned"
+

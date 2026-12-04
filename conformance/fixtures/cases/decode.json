@@ -1,0 +1,1419 @@
+{
+    "format_version": 1,
+    "group": "decode",
+    "cases": [
+        {
+            "id": "default-hashes",
+            "ability": "hashids.decode",
+            "description": "Hashes made with the defaults.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "gY"
+                    ],
+                    "php": {
+                        "ok": [
+                            0
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "o2fXhV"
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jQcn"
+                    ],
+                    "php": {
+                        "ok": [
+                            0,
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-hashes",
+            "ability": "hashids.decode",
+            "description": "Hashes made with a salt, a length and an alphabet.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "nej1m3d5a6yn875e7gr9kbwpqol02q"
+                    ],
+                    "php": {
+                        "ok": [
+                            0
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "18apy3wlqkjvd5h1id7mn5ore2d06b"
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "wrong-salt-rejects",
+            "ability": "hashids.decode.invalid",
+            "description": "A hash from another salt doesn't decode.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "this is my salt"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "laHquq"
+                    }
+                },
+                {
+                    "call": "construct",
+                    "args": [
+                        "another salt"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h3",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "wrong-salt-decodes-to-other-numbers",
+            "ability": "hashids.decode.invalid",
+            "description": "A hash from another salt can decode to other numbers: only the re-encode check runs.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "a"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        138
+                    ],
+                    "php": {
+                        "ok": "lVB"
+                    }
+                },
+                {
+                    "call": "construct",
+                    "args": [
+                        "b"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h3",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            531
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "changed-last-character",
+            "ability": "hashids.decode.invalid",
+            "description": "The last character changed.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "j0gX"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "j0gW"
+                    ],
+                    "php": {
+                        "ok": [
+                            12345
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "changed-first-character",
+            "ability": "hashids.decode.invalid",
+            "description": "The first character changed.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "k0gW"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "changed-case",
+            "ability": "hashids.decode.invalid",
+            "description": "Upper case for a lower-case hash.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "J0gW"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "changed-separator",
+            "ability": "hashids.decode.invalid",
+            "description": "A canonical hash of a number above PHP_INT_MAX, and the same hash with another separator.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "r912Gwjo8KRjYU8"
+                    ],
+                    "php": {
+                        "ok": [
+                            "9223372036854775808",
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "r912Gwjo8KRjYc8"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "separator-swapped-for-guard",
+            "ability": "hashids.decode.invalid",
+            "description": "A guard where the lottery should be.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "a0gW"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "guard-in-the-middle",
+            "ability": "hashids.decode.invalid",
+            "description": "A guard between two numbers.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "o2fXhV"
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "o2faXhV"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "guards-around",
+            "ability": "hashids.decode.invalid",
+            "description": "Guards on both sides of a hash without padding.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "ajRb"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "guard-before",
+            "ability": "hashids.decode.invalid",
+            "description": "A guard before a hash without padding.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "ajR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "guard-after",
+            "ability": "hashids.decode.invalid",
+            "description": "A guard after a hash without padding.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "jRa"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "guard-only",
+            "ability": "hashids.decode.invalid",
+            "description": "A single guard character.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "a"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "f"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "unknown-ascii",
+            "ability": "hashids.decode.invalid",
+            "description": "A character outside the alphabet.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "j!R"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "j_R"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "j-R"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "unknown-multibyte",
+            "ability": "hashids.decode.invalid",
+            "description": "A multibyte character outside the alphabet.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "jéR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "j😀R"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-utf8",
+            "ability": "hashids.decode.invalid",
+            "description": "Bytes that aren't UTF-8.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "bytes_hex": "6aff52"
+                        }
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "bytes_hex": "ff"
+                        }
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "empty",
+            "ability": "hashids.decode.empty",
+            "description": "An empty string.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        ""
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "whitespace-only",
+            "ability": "hashids.decode.empty",
+            "description": "Whitespace only.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        " "
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "\t\n"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "zero-string",
+            "ability": "hashids.decode.empty",
+            "description": "`0` is falsy after trimming.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "0"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "long-garbage",
+            "ability": "hashids.decode.invalid",
+            "description": "Two hundred characters of noise.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "zZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZ"
+                    ],
+                    "php": {
+                        "ok": [
+                            "874902032117578108805636952182572009508605022889067325899995844890046086687136577015552875518034788512142232680845652677062188677070041097812290185554082089011622518959168166859729112530157414245050629483935125781308609774153320685397612478925799649493373306943027160560204583154777260643197731668551355199179358714242795274358"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "long-separators",
+            "ability": "hashids.decode.invalid",
+            "description": "A thousand separator characters.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-mismatch",
+            "ability": "hashids.decode.invalid",
+            "description": "A hash shorter than the instance's minimum length.",
+            "setup": {
+                "salt": "",
+                "min_hash_length": 3
+            },
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "gY"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "padded-hash-on-shorter-instance",
+            "ability": "hashids.decode.invalid",
+            "description": "A padded hash on an instance without that minimum length.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        10
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "VolejRejNm"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "single-leading-guard",
+            "ability": "hashids.decode",
+            "description": "A hash with one guard decodes.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        3
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "ejR"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "two-guards",
+            "ability": "hashids.decode",
+            "description": "A hash with a guard on both sides decodes.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        10
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "VolejRejNm"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "u64-max-hash",
+            "ability": "hashids.decode.big",
+            "description": "The hash of the largest 64-bit unsigned integer comes back as a string.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "AOo9Ql5nQR1VO"
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551615"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "above-u64-max",
+            "ability": "hashids.decode.big",
+            "description": "A hash of a number above the 64-bit range.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551616"
+                    ],
+                    "php": {
+                        "ok": "BEpR8m5g8V6WX"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551616"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "int-max-hash",
+            "ability": "hashids.decode.big",
+            "description": "The largest integer comes back as an integer.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "ok": "p21ZD04m8GQ42"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9223372036854775807
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "int-max-plus-one-hash",
+            "ability": "hashids.decode.big",
+            "description": "One above the largest integer comes back as a string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "9223372036854775808"
+                    ],
+                    "php": {
+                        "ok": "qZ1QEvgn7JYg2"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "9223372036854775808"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "128-bit-hash",
+            "ability": "hashids.decode.big",
+            "description": "A hash of a 39-digit number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "340282366920938463463374607431768211455"
+                    ],
+                    "php": {
+                        "ok": "w0xzE3QWvmqA4wRw4gnmJAXxJ"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "340282366920938463463374607431768211455"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "above-128-bit",
+            "ability": "hashids.decode.big",
+            "description": "A hash of a number above the 128-bit range.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "340282366920938463463374607431768211456"
+                    ],
+                    "php": {
+                        "ok": "x6yAV3RXwvrB4x7x4jovKBYyJ"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "340282366920938463463374607431768211456"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "39-digits-hash",
+            "ability": "hashids.decode.big",
+            "description": "A hash of 39 nines.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "999999999999999999999999999999999999999"
+                    ],
+                    "php": {
+                        "ok": "wgo20OwGB6njRqQYBPg79zzA1"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "999999999999999999999999999999999999999"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "40-digits-hash",
+            "ability": "hashids.decode.big",
+            "description": "A hash of a 40-digit number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "1000000000000000000000000000000000000000"
+                    ],
+                    "php": {
+                        "ok": "gXR8prElgW75Q9wBgvXMYOOG3"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "1000000000000000000000000000000000000000"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "many-numbers",
+            "ability": "hashids.decode",
+            "description": "Twenty numbers round-trip.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20
+                    ],
+                    "php": {
+                        "ok": "1wfphpilsMtNumCRFRHXIDSqT2UPcWf1hZi3s7tN"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10,
+                            11,
+                            12,
+                            13,
+                            14,
+                            15,
+                            16,
+                            17,
+                            18,
+                            19,
+                            20
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-spaces",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: spaces.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "  jR  "
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-tab",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: tab.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "\tjR\t"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-newline",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: newline.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR\n"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-cr",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: cr.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "\rjR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-nul",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: nul.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR\u0000"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-vt",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: vt.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "\u000bjR\u000b"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-all",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: all.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        " \t\n\r\u0000\u000bjR\u000b\u0000\r\n\t "
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "jR"
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-nbsp",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: nbsp.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        " jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        " jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-em-space",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: em-space.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        " jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        " jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-zero-width",
+            "ability": "hashids.decode.trim",
+            "description": "Whitespace around a hash: zero-width.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "​jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        "​jR"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-tab-alphabet-breaks-round-trip",
+            "ability": "hashids.decode.trim",
+            "description": "A hash that ends with a tab from the alphabet doesn't decode.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        6,
+                        "\tabcdefghijklmnop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "moadk\t"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trim-cr-alphabet",
+            "ability": "hashids.decode.trim",
+            "description": "A hash with a carriage return from the alphabet in the middle.",
+            "steps": [
+                {
+                    "call": "construct",
+                    "args": [
+                        "",
+                        0,
+                        "abcdefghijklm\rop"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": "h2",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "gjfd"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "target": "h2",
+                    "args": [
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

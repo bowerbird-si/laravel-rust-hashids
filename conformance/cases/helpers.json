@@ -1,0 +1,739 @@
+{
+  "group": "helpers",
+  "cases": [
+    {
+      "id": "shuffle-vectors",
+      "ability": "hashids.shuffle",
+      "description": "Direct calls of the protected shuffle().",
+      "steps": [
+        {
+          "call": "shuffle",
+          "args": [
+            "abcdefghijklmnopqrstuvwxyz",
+            ""
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abcdefghijklmnopqrstuvwxyz",
+            "1"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abcdefghijklmnopqrstuvwxyz",
+            "abc"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abcdefghijklmnopqrstuvwxyz",
+            "1234567890"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "ábčd",
+            "ěf"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "",
+            "x"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abc",
+            ""
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "世界",
+            "界"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abcdefghijklmnopqrstuvwxyz",
+            "a\nb"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abc",
+            "\n"
+          ]
+        },
+        {
+          "call": "shuffle",
+          "args": [
+            "abc",
+            "\na"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hash-vectors",
+      "ability": "hashids.hash",
+      "description": "Direct calls of the protected hash().",
+      "steps": [
+        {
+          "call": "hash",
+          "args": [
+            0,
+            "abc"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            5,
+            "0123456789"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            "123",
+            "xyz"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            1,
+            "ab"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            "18446744073709551615",
+            "0123456789abcdefghij"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            "9223372036854775807",
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            0,
+            "a"
+          ]
+        },
+        {
+          "call": "hash",
+          "args": [
+            "1000000000000",
+            "01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unhash-vectors",
+      "ability": "hashids.unhash",
+      "description": "Direct calls of the protected unhash().",
+      "steps": [
+        {
+          "call": "unhash",
+          "args": [
+            "",
+            "abc"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "a",
+            "abc"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "cba",
+            "abc"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "?",
+            "ab"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "zzz",
+            "0123456789abcdefghij"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "jjjjjjjjjjjjjjjjjjjj",
+            "0123456789abcdefghij"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "lEW77X7g527",
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "a?",
+            "ab"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi-byte-split-vectors",
+      "ability": "hashids.multi-byte-split",
+      "description": "Direct calls of the protected multiByteSplit().",
+      "steps": [
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "abc"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "áéíóú"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "世界"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "a\nb"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "\n"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "\n\n"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "a\r\nb"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "ab"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "a\u0000b"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            ""
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "😀😃"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "a\tb"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "ab"
+          ]
+        },
+        {
+          "call": "multi_byte_split",
+          "args": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-bcmath",
+      "ability": "hashids.math",
+      "description": "PHP's own MathTest calls on the bcmath class, and a few edge cases.",
+      "steps": [
+        {
+          "call": "new_math",
+          "args": [
+            "bcmath"
+          ]
+        },
+        {
+          "call": "add",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "call": "multiply",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "2",
+            "6"
+          ]
+        },
+        {
+          "call": "divide",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "4",
+            "2"
+          ]
+        },
+        {
+          "call": "mod",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615",
+            "100"
+          ]
+        },
+        {
+          "call": "greater_than",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615",
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "greater_than",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "9223372036854775807",
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "greater_than",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "9223372036854775807",
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "intval",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "strval",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "get",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            3
+          ]
+        },
+        {
+          "call": "intval",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "add",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            0,
+            false
+          ]
+        },
+        {
+          "call": "mod",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "010",
+            "100"
+          ]
+        },
+        {
+          "call": "get",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "010"
+          ]
+        },
+        {
+          "call": "divide",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "5",
+            "0"
+          ]
+        },
+        {
+          "call": "mod",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "5",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-gmp",
+      "ability": "hashids.math",
+      "description": "PHP's own MathTest calls on the gmp class, and a few edge cases.",
+      "steps": [
+        {
+          "call": "new_math",
+          "args": [
+            "gmp"
+          ]
+        },
+        {
+          "call": "add",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "call": "multiply",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "2",
+            "6"
+          ]
+        },
+        {
+          "call": "divide",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "4",
+            "2"
+          ]
+        },
+        {
+          "call": "mod",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615",
+            "100"
+          ]
+        },
+        {
+          "call": "greater_than",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615",
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "greater_than",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "9223372036854775807",
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "greater_than",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "9223372036854775807",
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "intval",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "strval",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "get",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            3
+          ]
+        },
+        {
+          "call": "intval",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "add",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            0,
+            false
+          ]
+        },
+        {
+          "call": "mod",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "010",
+            "100"
+          ]
+        },
+        {
+          "call": "get",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "010"
+          ]
+        },
+        {
+          "call": "divide",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "5",
+            "0"
+          ]
+        },
+        {
+          "call": "mod",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "5",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shuffle-cache-grows",
+      "ability": "hashids.shuffle.cache",
+      "description": "Every lottery character a decode brings adds an entry to the shuffle cache.",
+      "steps": [
+        {
+          "call": "inspect"
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        },
+        {
+          "call": "inspect"
+        },
+        {
+          "call": "decode",
+          "args": [
+            "gY"
+          ]
+        },
+        {
+          "call": "inspect"
+        },
+        {
+          "call": "decode",
+          "args": [
+            "o2fXhV"
+          ]
+        },
+        {
+          "call": "inspect"
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        },
+        {
+          "call": "inspect"
+        }
+      ]
+    },
+    {
+      "id": "shuffle-cache-untouched-by-encode",
+      "ability": "hashids.shuffle.cache",
+      "description": "An encode also fills the cache, once per lottery character.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "inspect"
+        },
+        {
+          "call": "encode",
+          "args": [
+            2
+          ]
+        },
+        {
+          "call": "inspect"
+        },
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "inspect"
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "ability": "hashids.interface",
+      "description": "A Hashids implements HashidsInterface.",
+      "steps": [
+        {
+          "call": "inspect"
+        }
+      ]
+    }
+  ]
+}

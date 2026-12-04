@@ -1,0 +1,424 @@
+{
+    "format_version": 1,
+    "group": "facade",
+    "cases": [
+        {
+            "id": "encode",
+            "ability": "laravel-hashids.facade",
+            "description": "`Hashids::encode()`.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "encode",
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode",
+            "ability": "laravel-hashids.facade",
+            "description": "`Hashids::decode()`.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "decode",
+                        "o2fXhV"
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "encode-hex",
+            "ability": "laravel-hashids.facade",
+            "description": "`Hashids::encodeHex()`.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "encodeHex",
+                        "deadbeef"
+                    ],
+                    "php": {
+                        "ok": "wpVL4j9g"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-hex",
+            "ability": "laravel-hashids.facade",
+            "description": "`Hashids::decodeHex()`.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "encodeHex",
+                        "deadbeef"
+                    ],
+                    "php": {
+                        "ok": "wpVL4j9g"
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "decodeHex",
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "deadbeef"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "facade-connection-default",
+            "ability": "laravel-hashids.facade.connection",
+            "description": "`Hashids::connection()` with no argument.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "facade-connection-named",
+            "ability": "laravel-hashids.facade.connection",
+            "description": "`Hashids::connection('main')`.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "connection",
+                        "main"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "encode",
+                    "target": {
+                        "$step": 0
+                    },
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "facade-connection-unknown",
+            "ability": "laravel-hashids.facade.connection",
+            "description": "`Hashids::connection('nope')`.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "connection",
+                        "nope"
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "InvalidArgumentException",
+                            "message": "Connection [nope] not configured."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "root-is-manager",
+            "ability": "laravel-hashids.facade",
+            "description": "The facade's root is the container's manager.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "get-default-connection",
+            "ability": "laravel-hashids.facade.manager-methods",
+            "description": "`Hashids::getDefaultConnection()` reaches the manager.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "getDefaultConnection"
+                    ],
+                    "php": {
+                        "ok": "main"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "set-default-connection",
+            "ability": "laravel-hashids.facade.manager-methods",
+            "description": "`Hashids::setDefaultConnection()` reaches the manager.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "other": {
+                        "salt": "other-salt"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "setDefaultConnection",
+                        "other"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "getDefaultConnection"
+                    ],
+                    "php": {
+                        "ok": "other"
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "encode",
+                        1
+                    ],
+                    "php": {
+                        "ok": "LR"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "get-connections",
+            "ability": "laravel-hashids.facade.manager-methods",
+            "description": "`Hashids::getConnections()` reaches the manager.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "getConnections"
+                    ],
+                    "php": {
+                        "ok": []
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "getConnections"
+                    ],
+                    "php": {
+                        "ok": {
+                            "main": {
+                                "handle": "h2"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "facade-reconnect",
+            "ability": "laravel-hashids.facade.manager-methods",
+            "description": "`Hashids::reconnect()` reaches the manager.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "reconnect"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": false
+                    }
+                }
+            ]
+        },
+        {
+            "id": "get-factory",
+            "ability": "laravel-hashids.facade.manager-methods",
+            "description": "`Hashids::getFactory()` reaches the manager.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "getFactory"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "handle_class",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": "Vinkla\\Hashids\\HashidsFactory"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "alias",
+            "ability": "laravel-hashids.facade.alias",
+            "description": "The `Hashids` alias resolves to the facade.",
+            "steps": [
+                {
+                    "call": "alias_call",
+                    "args": [
+                        "encode",
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                }
+            ]
+        }
+    ]
+}

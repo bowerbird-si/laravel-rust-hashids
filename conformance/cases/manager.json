@@ -1,0 +1,889 @@
+{
+  "group": "manager",
+  "cases": [
+    {
+      "id": "class",
+      "ability": "laravel-hashids.manager.construct",
+      "description": "The container's `hashids` is a HashidsManager.",
+      "steps": [
+        {
+          "call": "handle_class"
+        },
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "handle_class",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "connection-default",
+      "ability": "laravel-hashids.manager.connection",
+      "description": "`connection()` with no argument is the default connection.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "connection-empty-name",
+      "ability": "laravel-hashids.manager.connection.falsy-name",
+      "description": "An empty name is also the default connection.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            ""
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-named",
+      "ability": "laravel-hashids.manager.connection",
+      "description": "`connection('main')`.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "connection-cached",
+      "ability": "laravel-hashids.manager.connection",
+      "description": "The same connection instance is returned twice.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connections-empty-at-start",
+      "ability": "laravel-hashids.manager.connections",
+      "description": "No connection is built until it's asked for.",
+      "steps": [
+        {
+          "call": "manager_connections"
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "manager_connections"
+        }
+      ]
+    },
+    {
+      "id": "connection-unknown",
+      "ability": "laravel-hashids.manager.connection",
+      "description": "An unknown name throws.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "nope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-zero-name",
+      "ability": "laravel-hashids.manager.connection.falsy-name",
+      "description": "`'0'` is falsy, so it's the default connection.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "connection-zero-name-configured",
+      "ability": "laravel-hashids.manager.connection.falsy-name",
+      "description": "Even a connection named `0` isn't reached by its name.",
+      "app_config": {
+        "hashids.connections": {
+          "main": {
+            "salt": "",
+            "length": 0
+          },
+          "0": {
+            "salt": "zero"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        },
+        {
+          "call": "config_get",
+          "args": [
+            "hashids.connections.0.salt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-config",
+      "ability": "laravel-hashids.manager.connection-config",
+      "description": "`getConnectionConfig()` returns the config with its name.",
+      "steps": [
+        {
+          "call": "manager_connection_config",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "manager_connection_config",
+          "args": [
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-config-unknown",
+      "ability": "laravel-hashids.manager.connection-config",
+      "description": "An unknown name throws `Connection [x] not configured.`.",
+      "steps": [
+        {
+          "call": "manager_connection_config",
+          "args": [
+            "nope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-config-dotted",
+      "ability": "laravel-hashids.manager.connection-config",
+      "description": "The name is read with dot notation: both of these read a falsy value.",
+      "steps": [
+        {
+          "call": "manager_connection_config",
+          "args": [
+            "main.salt"
+          ]
+        },
+        {
+          "call": "manager_connection_config",
+          "args": [
+            "main.length"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-config-truthy-scalar",
+      "ability": "laravel-hashids.manager.named-config",
+      "description": "A dotted name that reads a non-empty string.",
+      "app_config": {
+        "hashids.connections": {
+          "main": {
+            "salt": "app-salt"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_connection_config",
+          "args": [
+            "main.salt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-config-array-value",
+      "ability": "laravel-hashids.manager.named-config",
+      "description": "A dotted name that reads a nested array passes as a connection config.",
+      "app_config": {
+        "hashids.connections": {
+          "main": {
+            "salt": {
+              "nested": "x"
+            },
+            "length": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_connection_config",
+          "args": [
+            "main.salt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connection-dot-name",
+      "ability": "laravel-hashids.manager.connection-config",
+      "description": "A connection literally named `a.b`.",
+      "app_config": {
+        "hashids.connections": {
+          "a.b": {
+            "salt": "dotted"
+          },
+          "a": {
+            "salt": "a"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "a.b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reconnect",
+      "ability": "laravel-hashids.manager.reconnect",
+      "description": "`reconnect()` builds a new, equal instance.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "manager_reconnect",
+          "args": [
+            null
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "disconnect",
+      "ability": "laravel-hashids.manager.disconnect",
+      "description": "`disconnect()` forgets the instance.",
+      "steps": [
+        {
+          "call": "manager_connection",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "manager_connections"
+        },
+        {
+          "call": "manager_disconnect",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "manager_connections"
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disconnect-unknown-name",
+      "ability": "laravel-hashids.manager.disconnect",
+      "description": "Disconnecting an unknown name is harmless.",
+      "steps": [
+        {
+          "call": "manager_disconnect",
+          "args": [
+            "nope"
+          ]
+        },
+        {
+          "call": "manager_connections"
+        }
+      ]
+    },
+    {
+      "id": "default-get",
+      "ability": "laravel-hashids.manager.default-get",
+      "description": "`getDefaultConnection()`.",
+      "steps": [
+        {
+          "call": "manager_default_get"
+        }
+      ]
+    },
+    {
+      "id": "default-set",
+      "ability": "laravel-hashids.manager.default-set",
+      "description": "`setDefaultConnection()` writes the config; the next call uses the new default.",
+      "app_config": {
+        "hashids.connections": {
+          "main": {
+            "salt": "",
+            "length": 0
+          },
+          "other": {
+            "salt": "other-salt"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_default_get"
+        },
+        {
+          "call": "manager_default_set",
+          "args": [
+            "other"
+          ]
+        },
+        {
+          "call": "manager_default_get"
+        },
+        {
+          "call": "manager_call",
+          "args": [
+            "encode",
+            1
+          ]
+        },
+        {
+          "call": "config_get",
+          "args": [
+            "hashids.default"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-encode",
+      "ability": "laravel-hashids.manager.call",
+      "description": "`$manager->encode()` goes to the default connection.",
+      "steps": [
+        {
+          "call": "manager_call",
+          "args": [
+            "encode",
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-decode",
+      "ability": "laravel-hashids.manager.call",
+      "description": "`$manager->decode()`.",
+      "steps": [
+        {
+          "call": "manager_call",
+          "args": [
+            "decode",
+            "o2fXhV"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-encode-hex",
+      "ability": "laravel-hashids.manager.call",
+      "description": "`$manager->encodeHex()`.",
+      "steps": [
+        {
+          "call": "manager_call",
+          "args": [
+            "encodeHex",
+            "deadbeef"
+          ]
+        },
+        {
+          "call": "manager_call",
+          "args": [
+            "decodeHex",
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-unknown-method",
+      "ability": "laravel-hashids.manager.call",
+      "description": "A method the connection doesn't have.",
+      "steps": [
+        {
+          "call": "manager_call",
+          "args": [
+            "nope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-connection",
+      "ability": "laravel-hashids.manager.connection",
+      "description": "`connection()` is a real method, not forwarded.",
+      "steps": [
+        {
+          "call": "manager_call",
+          "args": [
+            "connection",
+            "main"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "ability": "laravel-hashids.manager.config",
+      "description": "`getConfig()` is the config repository.",
+      "steps": [
+        {
+          "call": "manager_config"
+        },
+        {
+          "call": "config_get",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "hashids.default"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factory",
+      "ability": "laravel-hashids.manager.factory",
+      "description": "`getFactory()` is the container's factory.",
+      "steps": [
+        {
+          "call": "manager_factory"
+        },
+        {
+          "call": "provider_resolve",
+          "args": [
+            "hashids.factory"
+          ]
+        },
+        {
+          "call": "same",
+          "args": [
+            {
+              "$step": 0
+            },
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "config-name",
+      "ability": "laravel-hashids.manager.config-name",
+      "description": "`getConfigName()`.",
+      "steps": [
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "manager_config_name",
+          "target": {
+            "$step": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-connection",
+      "ability": "laravel-hashids.manager.create-connection",
+      "description": "`createConnection()` hands the config, with `name`, to the factory.",
+      "steps": [
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "manager_create_connection",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            {
+              "salt": "s",
+              "length": 0,
+              "alphabet": "your-alphabet-string",
+              "name": "x"
+            }
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "named-config",
+      "ability": "laravel-hashids.manager.named-config",
+      "description": "`getNamedConfig()` for a configured name, an unknown one and the default.",
+      "steps": [
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "manager_named_config",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "connections",
+            "Connection",
+            "main"
+          ]
+        },
+        {
+          "call": "manager_named_config",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "connections",
+            "Connection",
+            "nope"
+          ]
+        },
+        {
+          "call": "manager_named_config",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "connections",
+            "Connection",
+            ""
+          ]
+        },
+        {
+          "call": "manager_named_config",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "default",
+            "Default",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "named-config-missing",
+      "ability": "laravel-hashids.manager.named-config",
+      "description": "`getNamedConfig()` without a config array.",
+      "steps": [
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "manager_named_config",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "nothing",
+            "Nothing",
+            "x"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make-connection",
+      "ability": "laravel-hashids.manager.make-connection",
+      "description": "`makeConnection()` builds from the config.",
+      "steps": [
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "manager_make_connection",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "make-connection-unknown",
+      "ability": "laravel-hashids.manager.make-connection",
+      "description": "`makeConnection()` with an unknown name.",
+      "steps": [
+        {
+          "call": "manager_new"
+        },
+        {
+          "call": "manager_make_connection",
+          "target": {
+            "$step": 0
+          },
+          "args": [
+            "nope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extend-by-name",
+      "ability": "laravel-hashids.manager.extend",
+      "description": "An extension registered under a connection's name replaces it.",
+      "steps": [
+        {
+          "call": "manager_extend",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            "main"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "extend-by-driver",
+      "ability": "laravel-hashids.manager.extend",
+      "description": "An extension registered under a connection's `driver`.",
+      "app_config": {
+        "hashids.connections": {
+          "custom": {
+            "driver": "custom",
+            "salt": "x"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_extend",
+          "args": [
+            "custom"
+          ]
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            "custom"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "extend-name-before-driver",
+      "ability": "laravel-hashids.manager.extend",
+      "description": "An extension by name wins over one by driver: the salt shows no driver.",
+      "app_config": {
+        "hashids.connections": {
+          "alerts": {
+            "driver": "driver",
+            "salt": "x"
+          }
+        }
+      },
+      "steps": [
+        {
+          "call": "manager_extend",
+          "args": [
+            "alerts"
+          ]
+        },
+        {
+          "call": "manager_extend",
+          "args": [
+            "driver"
+          ]
+        },
+        {
+          "call": "manager_connection",
+          "args": [
+            "alerts"
+          ]
+        },
+        {
+          "call": "inspect",
+          "target": {
+            "$step": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "extend-unused-driver",
+      "ability": "laravel-hashids.manager.extend",
+      "description": "A driver nobody configured.",
+      "steps": [
+        {
+          "call": "manager_extend",
+          "args": [
+            "unused"
+          ]
+        },
+        {
+          "call": "manager_connections"
+        }
+      ]
+    }
+  ]
+}

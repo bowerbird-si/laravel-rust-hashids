@@ -1,0 +1,1005 @@
+{
+  "group": "decode",
+  "cases": [
+    {
+      "id": "default-hashes",
+      "ability": "hashids.decode",
+      "description": "Hashes made with the defaults.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "gY"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "o2fXhV"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jQcn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-hashes",
+      "ability": "hashids.decode",
+      "description": "Hashes made with a salt, a length and an alphabet.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "nej1m3d5a6yn875e7gr9kbwpqol02q"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "18apy3wlqkjvd5h1id7mn5ore2d06b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong-salt-rejects",
+      "ability": "hashids.decode.invalid",
+      "description": "A hash from another salt doesn't decode.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "this is my salt"
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "construct",
+          "args": [
+            "another salt"
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h3",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong-salt-decodes-to-other-numbers",
+      "ability": "hashids.decode.invalid",
+      "description": "A hash from another salt can decode to other numbers: only the re-encode check runs.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "a"
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            138
+          ]
+        },
+        {
+          "call": "construct",
+          "args": [
+            "b"
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h3",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed-last-character",
+      "ability": "hashids.decode.invalid",
+      "description": "The last character changed.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "j0gX"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "j0gW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed-first-character",
+      "ability": "hashids.decode.invalid",
+      "description": "The first character changed.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "k0gW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed-case",
+      "ability": "hashids.decode.invalid",
+      "description": "Upper case for a lower-case hash.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "J0gW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed-separator",
+      "ability": "hashids.decode.invalid",
+      "description": "A canonical hash of a number above PHP_INT_MAX, and the same hash with another separator.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "r912Gwjo8KRjYU8"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "r912Gwjo8KRjYc8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "separator-swapped-for-guard",
+      "ability": "hashids.decode.invalid",
+      "description": "A guard where the lottery should be.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "a0gW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-in-the-middle",
+      "ability": "hashids.decode.invalid",
+      "description": "A guard between two numbers.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "o2fXhV"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "o2faXhV"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guards-around",
+      "ability": "hashids.decode.invalid",
+      "description": "Guards on both sides of a hash without padding.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "ajRb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-before",
+      "ability": "hashids.decode.invalid",
+      "description": "A guard before a hash without padding.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "ajR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-after",
+      "ability": "hashids.decode.invalid",
+      "description": "A guard after a hash without padding.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "jRa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-only",
+      "ability": "hashids.decode.invalid",
+      "description": "A single guard character.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "a"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown-ascii",
+      "ability": "hashids.decode.invalid",
+      "description": "A character outside the alphabet.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "j!R"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "j_R"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "j-R"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown-multibyte",
+      "ability": "hashids.decode.invalid",
+      "description": "A multibyte character outside the alphabet.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "jéR"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "j😀R"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "invalid-utf8",
+      "ability": "hashids.decode.invalid",
+      "description": "Bytes that aren't UTF-8.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            {
+              "bytes_hex": "6aff52"
+            }
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "bytes_hex": "ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "ability": "hashids.decode.empty",
+      "description": "An empty string.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whitespace-only",
+      "ability": "hashids.decode.empty",
+      "description": "Whitespace only.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            " "
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "\t\n"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-string",
+      "ability": "hashids.decode.empty",
+      "description": "`0` is falsy after trimming.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-garbage",
+      "ability": "hashids.decode.invalid",
+      "description": "Two hundred characters of noise.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "zZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZzZ"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-separators",
+      "ability": "hashids.decode.invalid",
+      "description": "A thousand separator characters.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-mismatch",
+      "ability": "hashids.decode.invalid",
+      "description": "A hash shorter than the instance's minimum length.",
+      "setup": {
+        "salt": "",
+        "min_hash_length": 3
+      },
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "gY"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "padded-hash-on-shorter-instance",
+      "ability": "hashids.decode.invalid",
+      "description": "A padded hash on an instance without that minimum length.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            10
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single-leading-guard",
+      "ability": "hashids.decode",
+      "description": "A hash with one guard decodes.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            3
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-guards",
+      "ability": "hashids.decode",
+      "description": "A hash with a guard on both sides decodes.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            10
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u64-max-hash",
+      "ability": "hashids.decode.big",
+      "description": "The hash of the largest 64-bit unsigned integer comes back as a string.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "AOo9Ql5nQR1VO"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "above-u64-max",
+      "ability": "hashids.decode.big",
+      "description": "A hash of a number above the 64-bit range.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "18446744073709551616"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "int-max-hash",
+      "ability": "hashids.decode.big",
+      "description": "The largest integer comes back as an integer.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "int-max-plus-one-hash",
+      "ability": "hashids.decode.big",
+      "description": "One above the largest integer comes back as a string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "9223372036854775808"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "128-bit-hash",
+      "ability": "hashids.decode.big",
+      "description": "A hash of a 39-digit number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "340282366920938463463374607431768211455"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "above-128-bit",
+      "ability": "hashids.decode.big",
+      "description": "A hash of a number above the 128-bit range.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "340282366920938463463374607431768211456"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "39-digits-hash",
+      "ability": "hashids.decode.big",
+      "description": "A hash of 39 nines.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "999999999999999999999999999999999999999"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "40-digits-hash",
+      "ability": "hashids.decode.big",
+      "description": "A hash of a 40-digit number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "1000000000000000000000000000000000000000"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "many-numbers",
+      "ability": "hashids.decode",
+      "description": "Twenty numbers round-trip.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-spaces",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: spaces.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "  jR  "
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-tab",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: tab.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "\tjR\t"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-newline",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: newline.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "jR\n"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-cr",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: cr.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "\rjR"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-nul",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: nul.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "jR\u0000"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-vt",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: vt.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "\u000bjR\u000b"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-all",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: all.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            " \t\n\r\u0000\u000bjR\u000b\u0000\r\n\t "
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-nbsp",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: nbsp.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            " jR"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            " jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-em-space",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: em-space.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            " jR"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            " jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-zero-width",
+      "ability": "hashids.decode.trim",
+      "description": "Whitespace around a hash: zero-width.",
+      "steps": [
+        {
+          "call": "decode",
+          "args": [
+            "​jR"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            "​jR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-tab-alphabet-breaks-round-trip",
+      "ability": "hashids.decode.trim",
+      "description": "A hash that ends with a tab from the alphabet doesn't decode.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            6,
+            "\tabcdefghijklmnop"
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim-cr-alphabet",
+      "ability": "hashids.decode.trim",
+      "description": "A hash with a carriage return from the alphabet in the middle.",
+      "steps": [
+        {
+          "call": "construct",
+          "args": [
+            "",
+            0,
+            "abcdefghijklm\rop"
+          ]
+        },
+        {
+          "call": "encode",
+          "target": "h2",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "decode",
+          "target": "h2",
+          "args": [
+            {
+              "$step": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

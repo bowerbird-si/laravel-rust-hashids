@@ -1,0 +1,574 @@
+{
+    "format_version": 1,
+    "group": "provider",
+    "cases": [
+        {
+            "id": "resolve-manager",
+            "ability": "laravel-hashids.provider.manager",
+            "description": "`hashids` resolves to the manager.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "handle_class",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": "Vinkla\\Hashids\\HashidsManager"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "manager-is-singleton",
+            "ability": "laravel-hashids.provider.manager",
+            "description": "The manager is a singleton.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "manager-alias",
+            "ability": "laravel-hashids.provider.manager",
+            "description": "The class name is an alias.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "Vinkla\\Hashids\\HashidsManager"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "resolve-connection",
+            "ability": "laravel-hashids.provider.connection",
+            "description": "`hashids.connection` resolves to the default connection.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-alias",
+            "ability": "laravel-hashids.provider.connection",
+            "description": "The Hashids class name is an alias.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "Hashids\\Hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-is-the-managers",
+            "ability": "laravel-hashids.provider.connection",
+            "description": "The bound connection is the manager's cached default connection.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_connection",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-new-after-reconnect",
+            "ability": "laravel-hashids.provider.connection",
+            "description": "The binding is not a singleton: after a reconnect it resolves to the new instance.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_reconnect",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": false
+                    }
+                }
+            ]
+        },
+        {
+            "id": "connection-follows-default",
+            "ability": "laravel-hashids.provider.connection",
+            "description": "After the default changes, the binding resolves the new default.",
+            "app_config": {
+                "hashids.connections": {
+                    "main": {
+                        "salt": "",
+                        "length": 0
+                    },
+                    "other": {
+                        "salt": "other-salt"
+                    }
+                }
+            },
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "manager_default_set",
+                    "args": [
+                        "other"
+                    ],
+                    "php": {
+                        "ok": null
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 2
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "other-salt",
+                            "min_hash_length": 0,
+                            "alphabet": "PLan2Dw6zQy3BjdYbZ589xk0GJvKg7VOeNqrMlpAmREW",
+                            "seps": "tsiIchHSUCuTFf",
+                            "guards": "X4o1",
+                            "shuffle_cache_size": 2
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "provides",
+            "ability": "laravel-hashids.provider.provides",
+            "description": "The provider's deferred services.",
+            "steps": [
+                {
+                    "call": "provider_provides",
+                    "php": {
+                        "ok": [
+                            "hashids",
+                            "hashids.factory",
+                            "hashids.connection"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "publish-paths",
+            "ability": "laravel-hashids.config.publish",
+            "description": "What `vendor:publish` copies for this provider.",
+            "steps": [
+                {
+                    "call": "provider_publish_paths",
+                    "php": {
+                        "ok": {
+                            "vendor/vinkla/hashids/config/hashids.php": {
+                                "to": "vendor/orchestra/testbench-core/laravel/config/hashids.php",
+                                "sha256": "2e4b4c1eaf0c12e9f31d7c7be24a63e8c6c7baf894d8de8d8b7b2b9edd283369"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "boot-sets-config",
+            "ability": "laravel-hashids.provider.boot",
+            "description": "The provider's boot merges the package config.",
+            "steps": [
+                {
+                    "call": "config_get",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": {
+                            "default": "main",
+                            "connections": {
+                                "main": {
+                                    "salt": "",
+                                    "length": 0
+                                },
+                                "alternative": {
+                                    "salt": "your-salt-string",
+                                    "length": "your-length-integer"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "register-binds-three",
+            "ability": "laravel-hashids.provider.register",
+            "description": "`register()` binds the factory, the manager and the default connection.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.factory"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h1"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.connection"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h3"
+                        }
+                    }
+                },
+                {
+                    "call": "handle_class",
+                    "target": {
+                        "$step": 0
+                    },
+                    "php": {
+                        "ok": "Vinkla\\Hashids\\HashidsFactory"
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 1
+                        },
+                        {
+                            "handle": "h1"
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                },
+                {
+                    "call": "inspect",
+                    "target": {
+                        "$step": 2
+                    },
+                    "php": {
+                        "ok": {
+                            "class": "Hashids\\Hashids",
+                            "interface": true,
+                            "math": "Hashids\\Math\\BCMath",
+                            "salt": "",
+                            "min_hash_length": 0,
+                            "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
+                            "seps": "cfhistuCFHISTU",
+                            "guards": "abde",
+                            "shuffle_cache_size": 0
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "factory-singleton",
+            "ability": "laravel-hashids.provider.factory",
+            "description": "`registerFactory()` binds a singleton factory with its class alias.",
+            "steps": [
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "hashids.factory"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "provider_resolve",
+                    "args": [
+                        "Vinkla\\Hashids\\HashidsFactory"
+                    ],
+                    "php": {
+                        "ok": {
+                            "handle": "h2"
+                        }
+                    }
+                },
+                {
+                    "call": "same",
+                    "args": [
+                        {
+                            "$step": 0
+                        },
+                        {
+                            "$step": 1
+                        }
+                    ],
+                    "php": {
+                        "ok": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "composer-extra",
+            "ability": "laravel-hashids.provider.discovery",
+            "description": "The package's Composer extras: the provider for auto-discovery and the facade alias.",
+            "steps": [
+                {
+                    "call": "provider_composer_extra",
+                    "php": {
+                        "ok": {
+                            "laravel": {
+                                "aliases": {
+                                    "Hashids": "Vinkla\\Hashids\\Facades\\Hashids"
+                                },
+                                "providers": [
+                                    "Vinkla\\Hashids\\HashidsServiceProvider"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

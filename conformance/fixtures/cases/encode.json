@@ -1,0 +1,2452 @@
+{
+    "format_version": 1,
+    "group": "encode",
+    "cases": [
+        {
+            "id": "default-zero",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [0] (PHP gives `gY`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0
+                    ],
+                    "php": {
+                        "ok": "gY"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-one",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [1] (PHP gives `jR`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-928728",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [928728] (PHP gives `R8ZN0`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        928728
+                    ],
+                    "php": {
+                        "ok": "R8ZN0"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            928728
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-one-two-three",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [1, 2, 3] (PHP gives `o2fXhV`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-one-zero-zero",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [1, 0, 0] (PHP gives `jRfMcP`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        0,
+                        0
+                    ],
+                    "php": {
+                        "ok": "jRfMcP"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-zero-zero-one",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [0, 0, 1] (PHP gives `jQcMcW`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0,
+                        0,
+                        1
+                    ],
+                    "php": {
+                        "ok": "jQcMcW"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0,
+                            0,
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-zero-zero-zero",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [0, 0, 0] (PHP gives `gYcxcr`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "php": {
+                        "ok": "gYcxcr"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-trillion",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [1000000000000] (PHP gives `gLpmopgO6`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1000000000000
+                    ],
+                    "php": {
+                        "ok": "gLpmopgO6"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1000000000000
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-max-safe-int",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [9007199254740991] (PHP gives `lEW77X7g527`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        9007199254740991
+                    ],
+                    "php": {
+                        "ok": "lEW77X7g527"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9007199254740991
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-twelve-fives",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] (PHP gives `BrtltWt2tyt1tvt7tJt2t1tD`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5
+                    ],
+                    "php": {
+                        "ok": "BrtltWt2tyt1tvt7tJt2t1tD"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-mixed-big",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [10000000000, 0, 0, 0, 999999999999999] (PHP gives `G6XOnGQgIpcVcXcqZ4B8Q8B9y`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        10000000000,
+                        0,
+                        0,
+                        0,
+                        999999999999999
+                    ],
+                    "php": {
+                        "ok": "G6XOnGQgIpcVcXcqZ4B8Q8B9y"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            10000000000,
+                            0,
+                            0,
+                            0,
+                            999999999999999
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-three-max-safe-int",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [9007199254740991, 9007199254740991, 9007199254740991] (PHP gives `5KoLLVL49RLhYkppOplM6piwWNNANny8N`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        9007199254740991,
+                        9007199254740991,
+                        9007199254740991
+                    ],
+                    "php": {
+                        "ok": "5KoLLVL49RLhYkppOplM6piwWNNANny8N"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9007199254740991,
+                            9007199254740991,
+                            9007199254740991
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-five-billions",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [1000000001, 1000000002, 1000000003, 1000000004, 1000000005] (PHP gives `BPg3Qx5f8VrvQkS16wpmwIgj9Q4Jsr93gqx`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1000000001,
+                        1000000002,
+                        1000000003,
+                        1000000004,
+                        1000000005
+                    ],
+                    "php": {
+                        "ok": "BPg3Qx5f8VrvQkS16wpmwIgj9Q4Jsr93gqx"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1000000001,
+                            1000000002,
+                            1000000003,
+                            1000000004,
+                            1000000005
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-one-to-twenty",
+            "ability": "hashids.encode",
+            "description": "PHP's default vector for [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] (PHP gives `1wfphpilsMtNumCRFRHXIDSqT2UPcWf1hZi3s7tN`).",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20
+                    ],
+                    "php": {
+                        "ok": "1wfphpilsMtNumCRFRHXIDSqT2UPcWf1hZi3s7tN"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10,
+                            11,
+                            12,
+                            13,
+                            14,
+                            15,
+                            16,
+                            17,
+                            18,
+                            19,
+                            20
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-zero",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [0] with length 30 (PHP gives `nej1m3d5a6yn875e7gr9kbwpqol02q`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0
+                    ],
+                    "php": {
+                        "ok": "nej1m3d5a6yn875e7gr9kbwpqol02q"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-one",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [1] with length 30 (PHP gives `dw1nqdp92yrajvl9v6k3gl5mb0o8ea`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "dw1nqdp92yrajvl9v6k3gl5mb0o8ea"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-928728",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [928728] with length 30 (PHP gives `onqr0bk58p642wldq14djmw21ygl39`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        928728
+                    ],
+                    "php": {
+                        "ok": "onqr0bk58p642wldq14djmw21ygl39"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            928728
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-one-two-three",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [1, 2, 3] with length 30 (PHP gives `18apy3wlqkjvd5h1id7mn5ore2d06b`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "18apy3wlqkjvd5h1id7mn5ore2d06b"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-one-zero-zero",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [1, 0, 0] with length 30 (PHP gives `o60edky1ng3vl9hbfavwr5pa2q8mb9`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        0,
+                        0
+                    ],
+                    "php": {
+                        "ok": "o60edky1ng3vl9hbfavwr5pa2q8mb9"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-zero-zero-one",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [0, 0, 1] with length 30 (PHP gives `o60edky1ng3vl9qfbfp4wr5pa2q8mb9`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0,
+                        0,
+                        1
+                    ],
+                    "php": {
+                        "ok": "o60edky1ng3vlqfbfp4wr5pa2q8mb9"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0,
+                            0,
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-zero-zero-zero",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [0, 0, 0] with length 30 (PHP gives `qek2a08gpl575efrfd7yomj9dwbr63`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "php": {
+                        "ok": "qek2a08gpl575efrfd7yomj9dwbr63"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-trillion",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [1000000000000] with length 30 (PHP gives `m3d5a6yn875rae8y81a94gr9kbwpqo`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1000000000000
+                    ],
+                    "php": {
+                        "ok": "m3d5a6yn875rae8y81a94gr9kbwpqo"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1000000000000
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-max-safe-int",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [9007199254740991] with length 30 (PHP gives `1q3y98ln48w96kpo0wgk314w5mak2d`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        9007199254740991
+                    ],
+                    "php": {
+                        "ok": "1q3y98ln48w96kpo0wgk314w5mak2d"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9007199254740991
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-twelve-fives",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] with length 30 (PHP gives `op7qrcdc3cgc2c0cbcrcoc5clce4d6`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5
+                    ],
+                    "php": {
+                        "ok": "op7qrcdc3cgc2c0cbcrcoc5clce4d6"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-mixed-big",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [10000000000, 0, 0, 0, 999999999999999] with length 30 (PHP gives `5430bd2jo0lxyfkfjfyojej5adqdy4`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        10000000000,
+                        0,
+                        0,
+                        0,
+                        999999999999999
+                    ],
+                    "php": {
+                        "ok": "5430bd2jo0lxyfkfjfyojej5adqdy4"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            10000000000,
+                            0,
+                            0,
+                            0,
+                            999999999999999
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-three-max-safe-int",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [9007199254740991, 9007199254740991, 9007199254740991] with length 30 (PHP gives `aa5kow86ano1pt3e1aqm239awkt9pk380w9l3q6`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        9007199254740991,
+                        9007199254740991,
+                        9007199254740991
+                    ],
+                    "php": {
+                        "ok": "aa5kow86ano1pt3e1aqm239awkt9pk380w9l3q6"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9007199254740991,
+                            9007199254740991,
+                            9007199254740991
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-five-billions",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [1000000001, 1000000002, 1000000003, 1000000004, 1000000005] with length 30 (PHP gives `mmmykr5nuaabgwnohmml6dakt00jmo3ainnpy2mk`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1000000001,
+                        1000000002,
+                        1000000003,
+                        1000000004,
+                        1000000005
+                    ],
+                    "php": {
+                        "ok": "mmmykr5nuaabgwnohmml6dakt00jmo3ainnpy2mk"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1000000001,
+                            1000000002,
+                            1000000003,
+                            1000000004,
+                            1000000005
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-one-to-twenty",
+            "ability": "hashids.encode",
+            "description": "PHP's custom vector for [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] with length 30 (PHP gives `w1hwinuwt1cbs6xwzafmhdinuotpcosrxaz0fahl`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20
+                    ],
+                    "php": {
+                        "ok": "w1hwinuwt1cbs6xwzafmhdinuotpcosrxaz0fahl"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10,
+                            11,
+                            12,
+                            13,
+                            14,
+                            15,
+                            16,
+                            17,
+                            18,
+                            19,
+                            20
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "array-single-argument",
+            "ability": "hashids.encode.array",
+            "description": "One array argument is the list of numbers.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        [
+                            1,
+                            2,
+                            3
+                        ]
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "array-of-strings",
+            "ability": "hashids.encode.array",
+            "description": "An array of digit strings.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        [
+                            "1",
+                            "2",
+                            "3"
+                        ]
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "array-mixed",
+            "ability": "hashids.encode.array",
+            "description": "An array of integers and digit strings.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        [
+                            "1",
+                            2,
+                            "3"
+                        ]
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "array-empty",
+            "ability": "hashids.encode.empty",
+            "description": "An empty array gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        []
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "variadic-strings",
+            "ability": "hashids.encode.numeric-string",
+            "description": "Digit strings as variadic arguments.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "1",
+                        "2",
+                        "3"
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "array-keys-sparse",
+            "ability": "hashids.encode.array-keys",
+            "description": "The array's keys are the positions in the lottery sum and the separator.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        {
+                            "5": 1,
+                            "2": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": "lYo"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2
+                    ],
+                    "php": {
+                        "ok": "lYfo"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        {
+                            "1": 7,
+                            "0": 8
+                        }
+                    ],
+                    "php": {
+                        "ok": "A1nF"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        7,
+                        8
+                    ],
+                    "php": {
+                        "ok": "A1Cn"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "no-arguments",
+            "ability": "hashids.encode.empty",
+            "description": "No arguments gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "nested-arrays",
+            "ability": "hashids.encode.invalid",
+            "description": "Nested arrays give an empty string and a warning.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        [
+                            1
+                        ],
+                        [
+                            2
+                        ]
+                    ],
+                    "php": {
+                        "ok": "",
+                        "diagnostics": [
+                            "Warning: Array to string conversion"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "negative",
+            "ability": "hashids.encode.invalid",
+            "description": "A negative number gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        -1
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "negative-after-valid",
+            "ability": "hashids.encode.invalid",
+            "description": "A negative number anywhere gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        -1,
+                        2
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "non-numeric",
+            "ability": "hashids.encode.invalid",
+            "description": "A string with letters gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "6B"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "trailing-letter",
+            "ability": "hashids.encode.invalid",
+            "description": "Digits with a trailing letter give an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "123a"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "null",
+            "ability": "hashids.encode.invalid",
+            "description": "Null gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        null
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "float-fraction",
+            "ability": "hashids.encode.invalid",
+            "description": "A float with a fraction gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1.5
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "bool-false",
+            "ability": "hashids.encode.invalid",
+            "description": "False gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        false
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "float-big",
+            "ability": "hashids.encode.invalid",
+            "description": "1e19 prints its exponent, so it gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        {
+                            "php_float": "1e19"
+                        }
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string",
+            "ability": "hashids.encode.numeric-string",
+            "description": "A digit string is a number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "123"
+                    ],
+                    "php": {
+                        "ok": "Mj3"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        123
+                    ],
+                    "php": {
+                        "ok": "Mj3"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-int-max",
+            "ability": "hashids.encode.numeric-string",
+            "description": "The largest integer as a string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "ok": "p21ZD04m8GQ42"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-leading-zeros",
+            "ability": "hashids.encode.numeric-string",
+            "description": "Leading zeros; the backends read them differently.",
+            "backends_differ": true,
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "01"
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        "00"
+                    ],
+                    "php": {
+                        "ok": "gY"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        "010"
+                    ],
+                    "php": {
+                        "ok": "vm"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        "0010"
+                    ],
+                    "php": {
+                        "ok": "vm"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 2
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            10
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-08",
+            "ability": "hashids.encode.numeric-string",
+            "description": "A leading zero before an 8; GMP rejects octal digits.",
+            "backends_differ": true,
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "08"
+                    ],
+                    "php": {
+                        "ok": "q2"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-plus",
+            "ability": "hashids.encode.invalid",
+            "description": "A plus sign gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "+1"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-space",
+            "ability": "hashids.encode.invalid",
+            "description": "A leading space gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        " 1"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-exponent",
+            "ability": "hashids.encode.invalid",
+            "description": "An exponent in a string gives an empty string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "1e3"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-arabic-digits",
+            "ability": "hashids.encode.invalid",
+            "description": "Arabic-Indic digits aren't ASCII digits.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "١٢٣"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "numeric-string-fullwidth-digits",
+            "ability": "hashids.encode.invalid",
+            "description": "Full-width digits aren't ASCII digits.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "１２３"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "float-integral",
+            "ability": "hashids.encode.coercion",
+            "description": "1.0 casts to the string `1`.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        {
+                            "php_float": "1.0"
+                        }
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "float-exponent",
+            "ability": "hashids.encode.coercion",
+            "description": "1e3 casts to the string `1000`.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        {
+                            "php_float": "1e3"
+                        }
+                    ],
+                    "php": {
+                        "ok": "gN3"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "bool-true",
+            "ability": "hashids.encode.coercion",
+            "description": "True casts to the string `1`.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        true
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "bcscale-two",
+            "ability": "hashids.encode",
+            "description": "A bcmath scale of 2 doesn't change the output.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 12
+            },
+            "bcscale": 2,
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "DngB0NV05ev1"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "int-max-then-one",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "The largest integer before a second number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "9223372036854775807",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "qZ1QEvgn7JYgZC8"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            9223372036854775807,
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "int-max-plus-one-then-one",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "One above the largest integer before a second number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "9223372036854775808",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "r912Gwjo8KRjYU8"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "9223372036854775808",
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "u64-max",
+            "ability": "hashids.encode.big",
+            "description": "The largest 64-bit unsigned integer.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "AOo9Ql5nQR1VO"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551615"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "u64-max-then-one",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "The largest 64-bit unsigned integer before a second number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551615",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "BEpR8m5g8V6WES7",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551615",
+                            1
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "one-then-u64-max",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "The largest 64-bit unsigned integer after another number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "1",
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "2kfxlW6mGk69Z3x"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            "18446744073709551615"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "u64-max-first-middle-last",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "A big number in every position.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551615",
+                        "1",
+                        "18446744073709551615",
+                        "2",
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "7JzWn056nEXGJtAf45rAzjWAZ0D4SYhmL0ARvPA896m",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision",
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551615",
+                            1,
+                            "18446744073709551615",
+                            2,
+                            "18446744073709551615"
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision",
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "39-digits",
+            "ability": "hashids.encode.big",
+            "description": "A 39-digit number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "999999999999999999999999999999999999999",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "xjp86PxJDWoG7rRZDQjLqAABgt1",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"999999999999999999999999999999999999999\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "999999999999999999999999999999999999999",
+                            1
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"999999999999999999999999999999999999999\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "40-digits",
+            "ability": "hashids.encode.big",
+            "description": "A 40-digit number.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "1000000000000000000000000000000000000000"
+                    ],
+                    "php": {
+                        "ok": "gXR8prElgW75Q9wBgvXMYOOG3"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "1000000000000000000000000000000000000000"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "threshold-below",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "Just below 2^1024 - 2^970: still saturates to PHP_INT_MAX.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "mEPxzMzVmjp6wOn40J5olky407mpX4GoM2PpV10wj0AXzQMnlxQDLnAZoZqP4DXMn29RGDWWz26OKnKPMp6NBXm5EBWz8kYlDoWkWkJ99AAM0QJBqmp8O17pxGzkGRAwGvR5XqP3lDG3JNx4v0Y5zr8B87RJZEQolrK8p9A66vMKQ3R4pMyZD4MBJ9wqQSj",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791",
+                            1
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "threshold-at",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "2^1024 - 2^970: the float is infinite, so the separator index is 0.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "nzPyANAV0kqXZxo4mK1pnlO4mG0qJ48pNYPqV2mZkmBJArNonyrEMoB5p5RP4EJNoY9Q8EWWAYXxLoLPNqX6DJ01zDWA7lgnEpWlWlK99BBNmrKDR0q7x2Gqy8Al8QBZ8wQ1JRP3nE83K6y4wmg1Av7D7GQK5zrpnvL7q9BXXwNLr3Q4qNO5E4NDK9ZRxc7",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792",
+                            1
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "threshold-above",
+            "ability": "hashids.encode.separator-saturate",
+            "description": "Above 2^1024 - 2^970.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497793",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "oOPzB6B9olrKYV04nL1qpmy4nAorJ47q6vPr93nYlnDJBQ60pzQGN0D2q2ZP4GJ60vgR7GWWBvKVM0MP6rKXEJo1OEWB8mjpGqWmWmLggDD6nQLEZor8V3Arz7Bm7RDY7xR1JZP5pG75LXz4xnj1Bw8E8ARL2OQqpwM8rgDKKx6MQ5R4r6y2G46ELgYZZcr",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497793\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497793",
+                            1
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497793\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "big-salted",
+            "ability": "hashids.encode.big",
+            "description": "PHP's big-number vectors with a salt.",
+            "setup": {
+                "salt": "this is my salt"
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        2147483647
+                    ],
+                    "php": {
+                        "ok": "ykJWW1g"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        4294967295
+                    ],
+                    "php": {
+                        "ok": "j4r6j8Y"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        "9223372036854775807"
+                    ],
+                    "php": {
+                        "ok": "jvNx4BjM5KYjv"
+                    }
+                },
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "zXVjmzBamYlqX"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-1",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A minimum length of 1.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 1
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "laHquq"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-10",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A minimum length of 10.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 10
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "LGlaHquq06"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-30",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A minimum length of 30.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "ZPVgxzNb59LGlaHquq06DmlyMX3okO"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-999",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A minimum length of 999.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 999
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "XQqKPo2kZLV421J8RXBbkNxmKo7lyDaO6g74VqQyL1KjewW39DYaolrbOKjBqJELDwy9Maz71kpgPvQ5ykP3j4gbLMz2xYBRmNK6npZyxXrvj3gJLmVQw5KoBEzav6rEXP4eVngJpZLyw8QWXj6R1N72ZDMyaB4mpJvkxKm8257oajNgwxkelR1YMBJ9QOp4aMxPV25vzkrnl6yeZmR1vQn5MlXkNyYaWgpq9JbKqYxbMg5m3o7rNJpQDyaV1OO7KPvrEDjVa3kRnJLYmXqQkx9LmKqM8aDploZjvVEOrw9omwOgkPbyKL4Q2XW3JZqrMra9nBj46ZqK1Pmep8yz35emX6yxPODB237pQlqW51Yr9Xw387jLQYJ2ORbW6EeMvz54mrxMWDBKNwk1jPJY3yR76Jyz4oMKwvQ9BNYjZ1xgPa8wqRyXprQVNYkZE72PLDmKkD1gPob3qNEXr75YQ6OnaBBarwE2q487KZPVgxzNb59LGlaHquq06DmlyMX3okOQWRneYJpj1vWpK2zvyx8V94jJRZwLmlMeB14axlJ6WeMOn5b9gjvoz3l7rXWD8mqRbV2L5e3EnkpO2nLVQZOa8pXeo9zqlb6vEgnVKByr5q4ZpgDNoPmklx1ajng4oNb9ZLJk8MzvKRVaEwwgXWElQJkDoVbxL7vY2RNOxNv16pDjnVle5RYzME7a8B14NzWR23bP5YQXyeBn6g7J6WlZ5xzwg4BoMebp8N91y2X4ZjK96ekvnWPLR2lEBw8zrx82VzEB76jwLm4PDoOZe3E7DLRqwYj9W1JNg3BKb8oXpVzE6PbWOK4LQq3XnDryZvq5Ybo9gEV3QWnLwPrz8lOeNBK2RY7k5o1Dx9qMmbO3jl1ODblP9RaeYz6W7qkM24N8WJvVeal87rEDwqpOXno1Z9nx5QWbYZoXlm63Rre482NVp8X2NBMzvgREZxk65POJnm3YPZ5pnwQz9vWMjL4EqrVe6em8x59aWDr"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-1000",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A minimum length of 1000.",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 1000
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "XQqKPo2kZLV421J8RXBbkNxmKo7lyDaO6g74VqQyL1KjewW39DYaolrbOKjBqJELDwy9Maz71kpgPvQ5ykP3j4gbLMz2xYBRmNK6npZyxXrvj3gJLmVQw5KoBEzav6rEXP4eVngJpZLyw8QWXj6R1N72ZDMyaB4mpJvkxKm8257oajNgwxkelR1YMBJ9QOp4aMxPV25vzkrnl6yeZmR1vQn5MlXkNyYaWgpq9JbKqYxbMg5m3o7rNJpQDyaV1OO7KPvrEDjVa3kRnJLYmXqQkx9LmKqM8aDploZjvVEOrw9omwOgkPbyKL4Q2XW3JZqrMra9nBj46ZqK1Pmep8yz35emX6yxPODB237pQlqW51Yr9Xw387jLQYJ2ORbW6EeMvz54mrxMWDBKNwk1jPJY3yR76Jyz4oMKwvQ9BNYjZ1xgPa8wqRyXprQVNYkZE72PLDmKkD1gPob3qNEXr75YQ6OnaBBarwE2q487KZPVgxzNb59LGlaHquq06DmlyMX3okOQWRneYJpj1vWpK2zvyx8V94jJRZwLmlMeB14axlJ6WeMOn5b9gjvoz3l7rXWD8mqRbV2L5e3EnkpO2nLVQZOa8pXeo9zqlb6vEgnVKByr5q4ZpgDNoPmklx1ajng4oNb9ZLJk8MzvKRVaEwwgXWElQJkDoVbxL7vY2RNOxNv16pDjnVle5RYzME7a8B14NzWR23bP5YQXyeBn6g7J6WlZ5xzwg4BoMebp8N91y2X4ZjK96ekvnWPLR2lEBw8zrx82VzEB76jwLm4PDoOZe3E7DLRqwYj9W1JNg3BKb8oXpVzE6PbWOK4LQq3XnDryZvq5Ybo9gEV3QWnLwPrz8lOeNBK2RY7k5o1Dx9qMmbO3jl1ODblP9RaeYz6W7qkM24N8WJvVeal87rEDwqpOXno1Z9nx5QWbYZoXlm63Rre482NVp8X2NBMzvgREZxk65POJnm3YPZ5pnwQz9vWMjL4EqrVe6em8x59aWDrO"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-zero",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "No minimum length.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "php": {
+                        "ok": "o2fXhV"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-one-short",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A hash one character short of the minimum gets one guard, on the left.",
+            "setup": {
+                "salt": "",
+                "min_hash_length": 3
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "ejR"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-exact",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "A hash already at the minimum gets no guard.",
+            "setup": {
+                "salt": "",
+                "min_hash_length": 2
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "jR"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "min-length-odd-padding",
+            "ability": "hashids.encode.min-hash-length",
+            "description": "Padding to an odd length is trimmed in the middle.",
+            "setup": {
+                "salt": "",
+                "min_hash_length": 11
+            },
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        1
+                    ],
+                    "php": {
+                        "ok": "2VolejRejNm"
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            1
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

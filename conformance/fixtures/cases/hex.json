@@ -1,0 +1,996 @@
+{
+    "format_version": 1,
+    "group": "hex",
+    "cases": [
+        {
+            "id": "default-deadbeef",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `deadbeef` (PHP gives `wpVL4j9g`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "deadbeef"
+                    ],
+                    "php": {
+                        "ok": "wpVL4j9g"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "deadbeef"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-abcdef123456",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `abcdef123456` (PHP gives `kmP69lB3xv`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "abcdef123456"
+                    ],
+                    "php": {
+                        "ok": "kmP69lB3xv"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcdef123456"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-abcddd-eee",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `ABCDDD6666DDEEEEEEEEE` (PHP gives `47JWg0kv4VU0G2KBO2`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "ABCDDD6666DDEEEEEEEEE"
+                    ],
+                    "php": {
+                        "ok": "47JWg0kv4VU0G2KBO2"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcddd6666ddeeeeeeeee"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-mongo-id",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `507f1f77bcf86cd799439011` (PHP gives `y42LW46J9luq3Xq9XMly`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "507f1f77bcf86cd799439011"
+                    ],
+                    "php": {
+                        "ok": "y42LW46J9luq3Xq9XMly"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "507f1f77bcf86cd799439011"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-f00000fd",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `f00000fddddddeeeee4444444ababab` (PHP gives `m1rO8xBQNquXmLvmO65BUO9KQmj`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "f00000fddddddeeeee4444444ababab"
+                    ],
+                    "php": {
+                        "ok": "m1rO8xBQNquXmLvmO65BUO9KQmj"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "f00000fddddddeeeee4444444ababab"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-three-chunks",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `abcdef123456abcdef123456abcdef123456` (PHP gives `wBlnMA23NLIQDgw7XxErc2mlNyAjpw`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "abcdef123456abcdef123456abcdef123456"
+                    ],
+                    "php": {
+                        "ok": "wBlnMA23NLIQDgw7XxErc2mlNyAjpw"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcdef123456abcdef123456abcdef123456"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-f-51-zeros-f",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `f000000000000000000000000000000000000000000000000000f` (PHP gives `VwLAoD9BqlT7xn4ZnBXJFmGZ51ZqrBhqrymEyvYLIP199`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "f000000000000000000000000000000000000000000000000000f"
+                    ],
+                    "php": {
+                        "ok": "VwLAoD9BqlT7xn4ZnBXJFmGZ51ZqrBhqrymEyvYLIP199"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "f000000000000000000000000000000000000000000000000000f"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "default-53-f",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `fffffffffffffffffffffffffffffffffffffffffffffffffffff` (PHP gives `nBrz1rYyV0C0XKNXxB54fWN0yNvVjlip7127Jo3ri0Pqw`).",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "fffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                    ],
+                    "php": {
+                        "ok": "nBrz1rYyV0C0XKNXxB54fWN0yNvVjlip7127Jo3ri0Pqw"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "fffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-deadbeef",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `deadbeef` with length 30 (PHP gives `0dbq3jwa8p4b3gk6gb8bv21goerm96`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "deadbeef"
+                    ],
+                    "php": {
+                        "ok": "0dbq3jwa8p4b3gk6gb8bv21goerm96"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "deadbeef"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-abcdef123456",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `abcdef123456` with length 30 (PHP gives `190obdnk4j02pajjdande7aqj628mr`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "abcdef123456"
+                    ],
+                    "php": {
+                        "ok": "190obdnk4j02pajjdande7aqj628mr"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcdef123456"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-abcddd-eee",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `ABCDDD6666DDEEEEEEEEE` with length 30 (PHP gives `a1nvl5d9m3yo8pj1fqag8p9pqw4dyl`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "ABCDDD6666DDEEEEEEEEE"
+                    ],
+                    "php": {
+                        "ok": "a1nvl5d9m3yo8pj1fqag8p9pqw4dyl"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcddd6666ddeeeeeeeee"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-mongo-id",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `507f1f77bcf86cd799439011` with length 30 (PHP gives `1nvlml93k3066oas3l9lr1wn1k67dy`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "507f1f77bcf86cd799439011"
+                    ],
+                    "php": {
+                        "ok": "1nvlml93k3066oas3l9lr1wn1k67dy"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "507f1f77bcf86cd799439011"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-f00000fd",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `f00000fddddddeeeee4444444ababab` with length 30 (PHP gives `mgyband33ye3c6jj16yq1jayh6krqjbo`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "f00000fddddddeeeee4444444ababab"
+                    ],
+                    "php": {
+                        "ok": "mgyband33ye3c6jj16yq1jayh6krqjbo"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "f00000fddddddeeeee4444444ababab"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-three-chunks",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `abcdef123456abcdef123456abcdef123456` with length 30 (PHP gives `9mnwgllqg1q2tdo63yya35a9ukgl6bbn6qn8`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "abcdef123456abcdef123456abcdef123456"
+                    ],
+                    "php": {
+                        "ok": "9mnwgllqg1q2tdo63yya35a9ukgl6bbn6qn8"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcdef123456abcdef123456abcdef123456"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-f-51-zeros-f",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `f000000000000000000000000000000000000000000000000000f` with length 30 (PHP gives `edjrkn9m6o69s0ewnq5lqanqsmk6loayorlohwd963r53e63xmml29`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "f000000000000000000000000000000000000000000000000000f"
+                    ],
+                    "php": {
+                        "ok": "edjrkn9m6o69s0ewnq5lqanqsmk6loayorlohwd963r53e63xmml29"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "f000000000000000000000000000000000000000000000000000f"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "custom-53-f",
+            "ability": "hashids.encode.hex",
+            "description": "PHP's hex vector `fffffffffffffffffffffffffffffffffffffffffffffffffffff` with length 30 (PHP gives `grekpy53r2pjxwyjkl9aw0k3t5la1b8d5r1ex9bgeqmy93eata0eq0`).",
+            "setup": {
+                "salt": "this is my salt",
+                "min_hash_length": 30,
+                "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+            },
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "fffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                    ],
+                    "php": {
+                        "ok": "grekpy53r2pjxwyjkl9aw0k3t5la1b8d5r1ex9bgeqmy93eata0eq0"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "fffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "upper-case",
+            "ability": "hashids.encode.hex",
+            "description": "Upper-case hex gives the same hash.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "DeAdBeEf"
+                    ],
+                    "php": {
+                        "ok": "wpVL4j9g"
+                    }
+                },
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "deadbeef"
+                    ],
+                    "php": {
+                        "ok": "wpVL4j9g"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "one-zero",
+            "ability": "hashids.encode.hex",
+            "description": "A single zero.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "0"
+                    ],
+                    "php": {
+                        "ok": "BX"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "0"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "thirteen-zeros",
+            "ability": "hashids.decode.hex",
+            "description": "Thirteen zeros cross the 12-character chunk boundary and keep their zeros.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "0000000000000"
+                    ],
+                    "php": {
+                        "ok": "R06yBJyQMEh7"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "0000000000000"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "leading-zeros",
+            "ability": "hashids.decode.hex",
+            "description": "Leading zeros are kept.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "00ff"
+                    ],
+                    "php": {
+                        "ok": "lnjM"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "00ff"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "twelve-characters",
+            "ability": "hashids.encode.hex",
+            "description": "Exactly one chunk.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "0123456789ab"
+                    ],
+                    "php": {
+                        "ok": "lmRNnvOR17"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "0123456789ab"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "thirteen-characters",
+            "ability": "hashids.encode.hex",
+            "description": "One chunk and one character.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "0123456789abc"
+                    ],
+                    "php": {
+                        "ok": "X0Q2E76QW5fV"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "0123456789abc"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "sixty-characters",
+            "ability": "hashids.encode.hex",
+            "description": "Five chunks.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "0123456789ab0123456789ab0123456789ab0123456789ab0123456789ab"
+                    ],
+                    "php": {
+                        "ok": "G2RojYZR08tmL6lqJL5OCyk4Ar7kG1FLBl3NGBEriprVEzgryl"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "0123456789ab0123456789ab0123456789ab0123456789ab0123456789ab"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "one-chunk-round-trip-lowercase",
+            "ability": "hashids.decode.hex",
+            "description": "decode_hex returns lower case.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "ABCDEF"
+                    ],
+                    "php": {
+                        "ok": "l7PR1M"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcdef"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-z",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "A letter outside hex.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "z"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-g",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "The letter g.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "g"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-prefix",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "A `0x` prefix.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "0x1f"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-space",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "A space.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "de ad"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-empty",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "An empty string.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        ""
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-newline",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "A trailing newline.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "ff\n"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "invalid-multibyte",
+            "ability": "hashids.encode.hex.invalid",
+            "description": "A full-width digit.",
+            "steps": [
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "ｆ"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-of-encode-47",
+            "ability": "hashids.decode.hex.no-marker",
+            "description": "A hash of one number that didn't come from encode_hex loses its first hex digit.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        47
+                    ],
+                    "php": {
+                        "ok": "lY5"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "f"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-of-encode-zero",
+            "ability": "hashids.decode.hex.no-marker",
+            "description": "The hash of 0 gives an empty hex string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        0
+                    ],
+                    "php": {
+                        "ok": "gY"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-of-encode-ewi5",
+            "ability": "hashids.decode.hex.no-marker",
+            "description": "`Ewi5` is the hash of [31, 31]: it reads as `ff`, which encode_hex doesn't produce.",
+            "steps": [
+                {
+                    "call": "decode",
+                    "args": [
+                        "Ewi5"
+                    ],
+                    "php": {
+                        "ok": [
+                            31,
+                            31
+                        ]
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        "Ewi5"
+                    ],
+                    "php": {
+                        "ok": "ff"
+                    }
+                },
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "ff"
+                    ],
+                    "php": {
+                        "ok": "wRz"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-of-short-chunks",
+            "ability": "hashids.decode.hex.no-marker",
+            "description": "Two numbers whose hex is `1ab` and `1cd` read as `abcd`, which encode_hex would chunk differently.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        427,
+                        461
+                    ],
+                    "php": {
+                        "ok": "7nRUnO"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": "abcd"
+                    }
+                },
+                {
+                    "call": "encode_hex",
+                    "args": [
+                        "abcd"
+                    ],
+                    "php": {
+                        "ok": "DkPKk"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-of-encode-u64-max",
+            "ability": "hashids.decode.hex.big-typeerror",
+            "description": "A number above PHP_INT_MAX reaches dechex as a string.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "AOo9Ql5nQR1VO"
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "throws": {
+                            "class": "TypeError",
+                            "message": "dechex(): Argument #1 ($num) must be of type int, string given"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "decode-invalid-hash",
+            "ability": "hashids.decode.hex",
+            "description": "A hash that doesn't decode gives an empty string.",
+            "steps": [
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        "f"
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        ""
+                    ],
+                    "php": {
+                        "ok": ""
+                    }
+                },
+                {
+                    "call": "decode_hex",
+                    "args": [
+                        "  wpVL4j9g "
+                    ],
+                    "php": {
+                        "ok": "deadbeef"
+                    }
+                }
+            ]
+        }
+    ]
+}

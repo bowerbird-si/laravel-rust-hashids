@@ -1,0 +1,1760 @@
+{
+  "group": "encode",
+  "cases": [
+    {
+      "id": "default-zero",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [0] (PHP gives `gY`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            0
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-one",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [1] (PHP gives `jR`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-928728",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [928728] (PHP gives `R8ZN0`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            928728
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-one-two-three",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [1, 2, 3] (PHP gives `o2fXhV`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-one-zero-zero",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [1, 0, 0] (PHP gives `jRfMcP`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-zero-zero-one",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [0, 0, 1] (PHP gives `jQcMcW`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-zero-zero-zero",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [0, 0, 0] (PHP gives `gYcxcr`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-trillion",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [1000000000000] (PHP gives `gLpmopgO6`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1000000000000
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-max-safe-int",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [9007199254740991] (PHP gives `lEW77X7g527`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            9007199254740991
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-twelve-fives",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] (PHP gives `BrtltWt2tyt1tvt7tJt2t1tD`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-mixed-big",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [10000000000, 0, 0, 0, 999999999999999] (PHP gives `G6XOnGQgIpcVcXcqZ4B8Q8B9y`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            10000000000,
+            0,
+            0,
+            0,
+            999999999999999
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-three-max-safe-int",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [9007199254740991, 9007199254740991, 9007199254740991] (PHP gives `5KoLLVL49RLhYkppOplM6piwWNNANny8N`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            9007199254740991,
+            9007199254740991,
+            9007199254740991
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-five-billions",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [1000000001, 1000000002, 1000000003, 1000000004, 1000000005] (PHP gives `BPg3Qx5f8VrvQkS16wpmwIgj9Q4Jsr93gqx`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1000000001,
+            1000000002,
+            1000000003,
+            1000000004,
+            1000000005
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-one-to-twenty",
+      "ability": "hashids.encode",
+      "description": "PHP's default vector for [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] (PHP gives `1wfphpilsMtNumCRFRHXIDSqT2UPcWf1hZi3s7tN`).",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-zero",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [0] with length 30 (PHP gives `nej1m3d5a6yn875e7gr9kbwpqol02q`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            0
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-one",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [1] with length 30 (PHP gives `dw1nqdp92yrajvl9v6k3gl5mb0o8ea`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-928728",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [928728] with length 30 (PHP gives `onqr0bk58p642wldq14djmw21ygl39`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            928728
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-one-two-three",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [1, 2, 3] with length 30 (PHP gives `18apy3wlqkjvd5h1id7mn5ore2d06b`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-one-zero-zero",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [1, 0, 0] with length 30 (PHP gives `o60edky1ng3vl9hbfavwr5pa2q8mb9`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-zero-zero-one",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [0, 0, 1] with length 30 (PHP gives `o60edky1ng3vl9qfbfp4wr5pa2q8mb9`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-zero-zero-zero",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [0, 0, 0] with length 30 (PHP gives `qek2a08gpl575efrfd7yomj9dwbr63`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-trillion",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [1000000000000] with length 30 (PHP gives `m3d5a6yn875rae8y81a94gr9kbwpqo`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1000000000000
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-max-safe-int",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [9007199254740991] with length 30 (PHP gives `1q3y98ln48w96kpo0wgk314w5mak2d`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            9007199254740991
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-twelve-fives",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] with length 30 (PHP gives `op7qrcdc3cgc2c0cbcrcoc5clce4d6`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-mixed-big",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [10000000000, 0, 0, 0, 999999999999999] with length 30 (PHP gives `5430bd2jo0lxyfkfjfyojej5adqdy4`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            10000000000,
+            0,
+            0,
+            0,
+            999999999999999
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-three-max-safe-int",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [9007199254740991, 9007199254740991, 9007199254740991] with length 30 (PHP gives `aa5kow86ano1pt3e1aqm239awkt9pk380w9l3q6`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            9007199254740991,
+            9007199254740991,
+            9007199254740991
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-five-billions",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [1000000001, 1000000002, 1000000003, 1000000004, 1000000005] with length 30 (PHP gives `mmmykr5nuaabgwnohmml6dakt00jmo3ainnpy2mk`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1000000001,
+            1000000002,
+            1000000003,
+            1000000004,
+            1000000005
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-one-to-twenty",
+      "ability": "hashids.encode",
+      "description": "PHP's custom vector for [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] with length 30 (PHP gives `w1hwinuwt1cbs6xwzafmhdinuotpcosrxaz0fahl`).",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30,
+        "alphabet": "xzal86grmb4jhysfoqp3we7291kuct5iv0nd"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "array-single-argument",
+      "ability": "hashids.encode.array",
+      "description": "One array argument is the list of numbers.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "array-of-strings",
+      "ability": "hashids.encode.array",
+      "description": "An array of digit strings.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            [
+              "1",
+              "2",
+              "3"
+            ]
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "array-mixed",
+      "ability": "hashids.encode.array",
+      "description": "An array of integers and digit strings.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            [
+              "1",
+              2,
+              "3"
+            ]
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "array-empty",
+      "ability": "hashids.encode.empty",
+      "description": "An empty array gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variadic-strings",
+      "ability": "hashids.encode.numeric-string",
+      "description": "Digit strings as variadic arguments.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "array-keys-sparse",
+      "ability": "hashids.encode.array-keys",
+      "description": "The array's keys are the positions in the lottery sum and the separator.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            {
+              "5": 1,
+              "2": 2
+            }
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            {
+              "1": 7,
+              "0": 8
+            }
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-arguments",
+      "ability": "hashids.encode.empty",
+      "description": "No arguments gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "nested-arrays",
+      "ability": "hashids.encode.invalid",
+      "description": "Nested arrays give an empty string and a warning.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "ability": "hashids.encode.invalid",
+      "description": "A negative number gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative-after-valid",
+      "ability": "hashids.encode.invalid",
+      "description": "A negative number anywhere gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            -1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "non-numeric",
+      "ability": "hashids.encode.invalid",
+      "description": "A string with letters gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "6B"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trailing-letter",
+      "ability": "hashids.encode.invalid",
+      "description": "Digits with a trailing letter give an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "123a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "null",
+      "ability": "hashids.encode.invalid",
+      "description": "Null gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "float-fraction",
+      "ability": "hashids.encode.invalid",
+      "description": "A float with a fraction gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bool-false",
+      "ability": "hashids.encode.invalid",
+      "description": "False gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "id": "float-big",
+      "ability": "hashids.encode.invalid",
+      "description": "1e19 prints its exponent, so it gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            {
+              "php_float": "1e19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string",
+      "ability": "hashids.encode.numeric-string",
+      "description": "A digit string is a number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "123"
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            123
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-int-max",
+      "ability": "hashids.encode.numeric-string",
+      "description": "The largest integer as a string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "9223372036854775807"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-leading-zeros",
+      "ability": "hashids.encode.numeric-string",
+      "description": "Leading zeros; the backends read them differently.",
+      "backends_differ": true,
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "01"
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            "00"
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            "010"
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            "0010"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-08",
+      "ability": "hashids.encode.numeric-string",
+      "description": "A leading zero before an 8; GMP rejects octal digits.",
+      "backends_differ": true,
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-plus",
+      "ability": "hashids.encode.invalid",
+      "description": "A plus sign gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "+1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-space",
+      "ability": "hashids.encode.invalid",
+      "description": "A leading space gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            " 1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-exponent",
+      "ability": "hashids.encode.invalid",
+      "description": "An exponent in a string gives an empty string.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "1e3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-arabic-digits",
+      "ability": "hashids.encode.invalid",
+      "description": "Arabic-Indic digits aren't ASCII digits.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "١٢٣"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-string-fullwidth-digits",
+      "ability": "hashids.encode.invalid",
+      "description": "Full-width digits aren't ASCII digits.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "１２３"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "float-integral",
+      "ability": "hashids.encode.coercion",
+      "description": "1.0 casts to the string `1`.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            {
+              "php_float": "1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "float-exponent",
+      "ability": "hashids.encode.coercion",
+      "description": "1e3 casts to the string `1000`.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            {
+              "php_float": "1e3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bool-true",
+      "ability": "hashids.encode.coercion",
+      "description": "True casts to the string `1`.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bcscale-two",
+      "ability": "hashids.encode",
+      "description": "A bcmath scale of 2 doesn't change the output.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 12
+      },
+      "bcscale": 2,
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "int-max-then-one",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "The largest integer before a second number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "9223372036854775807",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "int-max-plus-one-then-one",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "One above the largest integer before a second number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "9223372036854775808",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u64-max",
+      "ability": "hashids.encode.big",
+      "description": "The largest 64-bit unsigned integer.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u64-max-then-one",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "The largest 64-bit unsigned integer before a second number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "18446744073709551615",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-then-u64-max",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "The largest 64-bit unsigned integer after another number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "1",
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u64-max-first-middle-last",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "A big number in every position.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "18446744073709551615",
+            "1",
+            "18446744073709551615",
+            "2",
+            "18446744073709551615"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "39-digits",
+      "ability": "hashids.encode.big",
+      "description": "A 39-digit number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "999999999999999999999999999999999999999",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "40-digits",
+      "ability": "hashids.encode.big",
+      "description": "A 40-digit number.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "1000000000000000000000000000000000000000"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "threshold-below",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "Just below 2^1024 - 2^970: still saturates to PHP_INT_MAX.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "threshold-at",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "2^1024 - 2^970: the float is infinite, so the separator index is 0.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "threshold-above",
+      "ability": "hashids.encode.separator-saturate",
+      "description": "Above 2^1024 - 2^970.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497793",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "big-salted",
+      "ability": "hashids.encode.big",
+      "description": "PHP's big-number vectors with a salt.",
+      "setup": {
+        "salt": "this is my salt"
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            2147483647
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            4294967295
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            "9223372036854775807"
+          ]
+        },
+        {
+          "call": "encode",
+          "args": [
+            "18446744073709551615"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-1",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A minimum length of 1.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 1
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-10",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A minimum length of 10.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 10
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-30",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A minimum length of 30.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 30
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-999",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A minimum length of 999.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 999
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-1000",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A minimum length of 1000.",
+      "setup": {
+        "salt": "this is my salt",
+        "min_hash_length": 1000
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-zero",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "No minimum length.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-one-short",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A hash one character short of the minimum gets one guard, on the left.",
+      "setup": {
+        "salt": "",
+        "min_hash_length": 3
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-exact",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "A hash already at the minimum gets no guard.",
+      "setup": {
+        "salt": "",
+        "min_hash_length": 2
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "min-length-odd-padding",
+      "ability": "hashids.encode.min-hash-length",
+      "description": "Padding to an odd length is trimmed in the middle.",
+      "setup": {
+        "salt": "",
+        "min_hash_length": 11
+      },
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            1
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
