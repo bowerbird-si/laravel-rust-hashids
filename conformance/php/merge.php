@@ -38,6 +38,14 @@ $differences = 0;
 if (!is_dir("$fixtures/cases")) {
     mkdir("$fixtures/cases", 0o755, true);
 }
+// The alt lane runs a subclass with the other backend, so an inspect() reports another class and math
+// class by construction. Those two keys say which lane ran, not what PHP computed.
+$comparable = static function (array $result): array {
+    unset($result['ok']['class'], $result['ok']['math']);
+
+    return $result;
+};
+
 foreach ($groups as $group) {
     $file = "$lanes/auto/cases/$group.json";
     if (!is_file($file)) {
@@ -57,7 +65,7 @@ foreach ($groups as $group) {
     foreach ($autoGroup['cases'] as &$case) {
         $cases++;
         foreach ($case['steps'] as $index => &$step) {
-            if (isset($altSteps[$case['id']][$index]) && $altSteps[$case['id']][$index] !== $step['php']) {
+            if (isset($altSteps[$case['id']][$index]) && $comparable($altSteps[$case['id']][$index]) !== $comparable($step['php'])) {
                 $step['php_alt'] = $altSteps[$case['id']][$index];
                 $differences++;
             }
