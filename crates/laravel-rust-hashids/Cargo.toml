@@ -1,0 +1,20 @@
+[package]
+name = "laravel-rust-hashids"
+description = "Rust port of vinkla/hashids: encode integers into short salted strings and decode them back, with named connections, a manager and facade functions for Laravel for Rust. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-hashids"
+readme = "README.md"
+keywords = ["laravel", "hashids", "vinkla"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
