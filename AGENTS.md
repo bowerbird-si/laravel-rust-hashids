@@ -39,7 +39,8 @@ matching one before you start:
 
 | Path | What |
 | --- | --- |
-| `crates/laravel-rust-hashids/` | The crate |
+| `crates/core/` | `laravel-rust-hashids-core`: the algorithm, no dependencies. PHP: `Hashids\Hashids` |
+| `crates/laravel-rust-hashids/` | `laravel-rust-hashids`: the Laravel for Rust adapter |
 | `docs/` | User documentation, published on oss.bowerbird.si |
 | `design/` | Specs, decisions, threat model |
 | `conformance/` | The PHP oracle |

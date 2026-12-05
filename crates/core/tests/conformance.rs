@@ -1,0 +1,515 @@
+//! The library's conformance cases from `conformance/fixtures/cases`, run through this crate with PHP's
+//! results as the oracle. A failure names its case: `group/case-id`, step and operation.
+//!
+//! PHP's results that this crate replaces on purpose are checked against the replacement, ability by
+//! ability: `parity.toml` and the README's "Differences from PHP" list them.
+//!
+//! The steps that read PHP's protected state and helpers (`inspect`, `shuffle`, `hash`, `unhash`,
+//! `multi_byte_split`) need this crate's internals: `src/tests.rs` checks their vectors.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
+use std::{fs, path::PathBuf};
+
+use laravel_rust_hashids_core::{ConfigError, DEFAULT_ALPHABET, Error, Hashids, Options};
+use serde_json::Value;
+
+/// The library abilities `parity.toml` marks diverged, with the configuration error that replaces PHP's
+/// behaviour where there is one.
+const DIVERGED: &[(&str, Option<ConfigError>)] = &[
+    (
+        "hashids.construct.salt.line-feed",
+        Some(ConfigError::SaltLineFeed),
+    ),
+    (
+        "hashids.construct.min-hash-length.limits",
+        Some(ConfigError::MinLengthTooLarge { min_length: 0 }),
+    ),
+    ("hashids.construct.alphabet-encoding", None),
+    (
+        "hashids.construct.alphabet.whitespace-control",
+        Some(ConfigError::AlphabetCharacter { character: ' ' }),
+    ),
+    (
+        "hashids.construct.alphabet.max-length",
+        Some(ConfigError::AlphabetTooLong { unique: 0 }),
+    ),
+    ("hashids.constants", None),
+    ("hashids.math", None),
+    ("hashids.math.extension", None),
+    ("hashids.encode.array-keys", None),
+    ("hashids.encode.numeric-string", None),
+    ("hashids.encode.coercion", None),
+    ("hashids.encode.big", None),
+    (
+        "hashids.decode.trim",
+        Some(ConfigError::AlphabetCharacter { character: '\t' }),
+    ),
+    ("hashids.decode.big", None),
+    ("hashids.decode.hex.no-marker", None),
+    ("hashids.shuffle.cache", None),
+    (
+        "hashids.multi-byte-split",
+        Some(ConfigError::AlphabetCharacter { character: '\n' }),
+    ),
+];
+
+/// Steps that read PHP's protected state and helpers: `src/tests.rs` checks their vectors.
+const INTERNAL_OPS: &[&str] = &["inspect", "shuffle", "hash", "unhash", "multi_byte_split"];
+
+/// PHP's `trim()` characters, which it strips from a hash before decoding it.
+const TRIMMED: &[char] = &[' ', '\t', '\n', '\r', '\0', '\x0b'];
+
+fn cases(group: &str) -> Vec<Value> {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../conformance/fixtures/cases")
+        .join(format!("{group}.json"));
+    let text = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let file: Value =
+        serde_json::from_str(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    file["cases"]
+        .as_array()
+        .expect("a case file holds an array of cases")
+        .clone()
+}
+
+/// One case: its steps, PHP's results and the instances the steps created.
+struct Case<'a> {
+    group: &'a str,
+    id: &'a str,
+    ability: &'a str,
+    steps: &'a [Value],
+    /// Index 0 is unused: `h1` is the setup's instance, later ones come from `construct` steps.
+    handles: Vec<Option<Hashids>>,
+    /// The step that created each handle; `usize::MAX` for the setup's.
+    created: Vec<usize>,
+}
+
+impl Case<'_> {
+    fn context(&self, step: usize) -> String {
+        format!(
+            "{}/{} step {step} ({}), ability {}",
+            self.group, self.id, self.steps[step]["call"], self.ability
+        )
+    }
+
+    fn is_diverged(&self) -> bool {
+        DIVERGED.iter().any(|(ability, _)| *ability == self.ability)
+    }
+
+    /// The instance a step works on: `h1` by default, a handle name, or `{"$step": n}`.
+    fn target(&self, step: usize) -> usize {
+        match &self.steps[step]["target"] {
+            Value::String(name) => name[1..].parse().expect("a handle name such as h2"),
+            Value::Object(reference) => {
+                let created =
+                    usize::try_from(reference["$step"].as_u64().expect("$step")).expect("a step index");
+                (1..self.created.len())
+                    .find(|handle| self.created[*handle] == created)
+                    .unwrap_or_else(|| {
+                        panic!("{}: no handle was created by step {created}", self.context(step))
+                    })
+            }
+            _ => 1,
+        }
+    }
+
+    fn hashids(&self, step: usize) -> &Hashids {
+        let handle = self.target(step);
+        self.handles[handle]
+            .as_ref()
+            .unwrap_or_else(|| panic!("{}: h{handle} wasn't built", self.context(step)))
+    }
+
+    /// Notes that a step created the next handle.
+    fn created(&mut self, step: usize, handle: Option<Hashids>) {
+        self.handles.push(handle);
+        self.created.push(step);
+    }
+}
+
+/// An argument as PHP received it: `{"$step": n}` becomes the value PHP's step `n` returned.
+fn argument(case: &Case<'_>, value: &Value) -> Value {
+    match value.get("$step") {
+        Some(Value::Number(index)) => {
+            let index = usize::try_from(index.as_u64().expect("a step index")).expect("a step index");
+            case.steps[index]["php"]["ok"].clone()
+        }
+        _ => value.clone(),
+    }
+}
+
+/// What PHP's `encode()` was given, as this crate can give it.
+#[derive(Debug, PartialEq)]
+enum Input {
+    Numbers(Vec<u64>),
+    Empty,
+    /// PHP accepts it and this crate can't express it: a negative number, a float, `null`, a nested
+    /// array, or a digit string with a leading zero or above `u64::MAX`.
+    Inexpressible,
+}
+
+/// A digit string as this crate can give it. PHP's GMP reads a leading zero as an octal prefix, and
+/// BCMath doesn't: both differ from reading it as a decimal number.
+fn decimal(text: &str) -> Option<u64> {
+    if text.starts_with('0') {
+        return (text == "0").then_some(0);
+    }
+    text.parse()
+        .ok()
+        .filter(|_| text.bytes().all(|byte| byte.is_ascii_digit()))
+}
+
+fn encode_input(args: &[Value]) -> Input {
+    // PHP takes one array argument as the list of numbers.
+    let list: &[Value] = match args {
+        [Value::Array(list)] => list,
+        _ => args,
+    };
+    let mut numbers = Vec::with_capacity(list.len());
+    for value in list {
+        let number = match value {
+            Value::Number(number) => number.as_u64(),
+            Value::String(text) => decimal(text),
+            // PHP casts a float with `(string)`: an integral one is its integer.
+            Value::Object(fields) if fields.contains_key("php_float") => fields["php_float"]
+                .as_str()
+                .and_then(|text| text.parse::<f64>().ok())
+                .filter(|float| float.fract() == 0.0 && (0.0..=9_007_199_254_740_991.0).contains(float))
+                .map(|float| float as u64),
+            Value::Bool(true) => Some(1),
+            _ => None,
+        };
+        let Some(number) = number else {
+            return Input::Inexpressible;
+        };
+        numbers.push(number);
+    }
+    if numbers.is_empty() {
+        Input::Empty
+    } else {
+        Input::Numbers(numbers)
+    }
+}
+
+/// The instance of a `construct` step: `Some(Err)` when this crate rejects the settings, `None` when it
+/// can't express them (a negative length, or bytes that aren't UTF-8).
+fn build_from(args: &[Value]) -> Option<Result<Hashids, ConfigError>> {
+    let text = |value: Option<&Value>, default: &str| match value {
+        None => Some(default.to_owned()),
+        Some(Value::String(text)) => Some(text.clone()),
+        _ => None,
+    };
+    let salt = text(args.first(), "")?;
+    let alphabet = text(args.get(2), DEFAULT_ALPHABET)?;
+    let min_length = match args.get(1) {
+        None => Some(0),
+        Some(value) => value.as_u64().and_then(|length| usize::try_from(length).ok()),
+    }?;
+    Some(
+        Options::new()
+            .salt(salt)
+            .min_length(min_length)
+            .alphabet(alphabet)
+            .build(),
+    )
+}
+
+/// Whether PHP gave nothing for a call: an empty string, an empty array or an exception.
+fn php_rejected(php: &Value) -> bool {
+    match php.get("ok") {
+        Some(Value::String(text)) => text.is_empty(),
+        Some(Value::Array(items)) => items.is_empty(),
+        None => php.get("throws").is_some(),
+        _ => false,
+    }
+}
+
+/// PHP's decoded numbers. It gives a number above `PHP_INT_MAX` as a decimal string and the others as
+/// integers.
+fn php_numbers(php: &Value) -> Option<Vec<u128>> {
+    php.as_array()?
+        .iter()
+        .map(|number| match number {
+            Value::Number(number) => number.as_u64().map(u128::from),
+            Value::String(text) => text.parse().ok(),
+            _ => None,
+        })
+        .collect()
+}
+
+fn same_kind(error: &ConfigError, other: &ConfigError) -> bool {
+    matches!(
+        (error, other),
+        (
+            ConfigError::AlphabetTooShort { .. },
+            ConfigError::AlphabetTooShort { .. }
+        ) | (ConfigError::AlphabetSpace, ConfigError::AlphabetSpace)
+            | (
+                ConfigError::AlphabetTooLong { .. },
+                ConfigError::AlphabetTooLong { .. }
+            )
+            | (
+                ConfigError::AlphabetCharacter { .. },
+                ConfigError::AlphabetCharacter { .. }
+            )
+            | (ConfigError::SaltLineFeed, ConfigError::SaltLineFeed)
+            | (
+                ConfigError::MinLengthTooLarge { .. },
+                ConfigError::MinLengthTooLarge { .. }
+            )
+    )
+}
+
+fn run(group: &str) {
+    let mut checked = 0;
+    let mut left = 0;
+    for case in cases(group) {
+        let id = case["id"].as_str().expect("a case id");
+        let ability = case["ability"].as_str().expect("an ability");
+        let setup = &case["setup"];
+        let options = Options::new()
+            .salt(setup["salt"].as_str().unwrap_or(""))
+            .min_length(
+                usize::try_from(setup["min_hash_length"].as_u64().unwrap_or(0)).expect("a minimum length"),
+            )
+            .alphabet(setup["alphabet"].as_str().unwrap_or(DEFAULT_ALPHABET));
+        let steps = case["steps"].as_array().expect("steps");
+        let mut case = Case {
+            group,
+            id,
+            ability,
+            steps,
+            handles: vec![
+                None,
+                Some(options.build().expect("the setup's settings are valid")),
+            ],
+            created: vec![usize::MAX, usize::MAX],
+        };
+        let mut skipped = 0;
+
+        for step in 0..case.steps.len() {
+            let args = case.steps[step]["args"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            let php = &case.steps[step]["php"];
+            let call = case.steps[step]["call"].as_str().expect("a call");
+            // A construct this crate rejects on purpose leaves no instance for the steps after it.
+            if case.handles[case.target(step)].is_none() && call != "construct" {
+                assert!(
+                    case.is_diverged(),
+                    "{}: its instance was rejected",
+                    case.context(step)
+                );
+                skipped += 1;
+                continue;
+            }
+            match call {
+                "construct" => match build_from(args) {
+                    Some(built @ Ok(_)) => {
+                        assert!(php.get("ok").is_some(), "{}: PHP threw {php}", case.context(step));
+                        case.created(step, Some(built.expect("built")));
+                    }
+                    Some(Err(
+                        error @ (ConfigError::AlphabetTooShort { .. } | ConfigError::AlphabetSpace),
+                    )) => {
+                        let message = php["throws"]["message"].as_str().expect("PHP throws too");
+                        let agrees = match &error {
+                            ConfigError::AlphabetTooShort { .. } => message.contains("at least 16"),
+                            ConfigError::AlphabetSpace => message.contains("contain spaces"),
+                            _ => false,
+                        };
+                        assert!(
+                            agrees,
+                            "{}: {error:?} against PHP's {message:?}",
+                            case.context(step)
+                        );
+                        case.created(step, None);
+                    }
+                    Some(Err(error)) => {
+                        let (_, replacement) = DIVERGED
+                            .iter()
+                            .find(|(diverged, _)| *diverged == ability)
+                            .unwrap_or_else(|| {
+                                panic!("{}: {error:?} where PHP succeeded: {php}", case.context(step))
+                            });
+                        assert!(
+                            replacement
+                                .as_ref()
+                                .is_some_and(|replacement| same_kind(&error, replacement)),
+                            "{}: {error:?} isn't the documented replacement",
+                            case.context(step)
+                        );
+                        case.created(step, None);
+                    }
+                    None => {
+                        assert!(
+                            case.is_diverged(),
+                            "{}: settings this crate can't express: {php}",
+                            case.context(step)
+                        );
+                        case.created(step, None);
+                    }
+                },
+                "encode" => {
+                    let args = args
+                        .iter()
+                        .map(|value| argument(&case, value))
+                        .collect::<Vec<_>>();
+                    match encode_input(&args) {
+                        Input::Numbers(numbers) => match case.hashids(step).encode(&numbers) {
+                            Ok(hash) => assert_eq!(php["ok"], Value::String(hash), "{}", case.context(step)),
+                            Err(error) => assert!(
+                                php_rejected(php) || case.is_diverged(),
+                                "{}: {error} while PHP gave {php}",
+                                case.context(step)
+                            ),
+                        },
+                        Input::Empty => {
+                            assert_eq!(
+                                case.hashids(step).encode::<u64>(&[]),
+                                Err(Error::Empty),
+                                "{}",
+                                case.context(step)
+                            );
+                            assert_eq!(
+                                php["ok"],
+                                "",
+                                "{}: PHP returns an empty string",
+                                case.context(step)
+                            );
+                        }
+                        Input::Inexpressible => assert!(
+                            php_rejected(php) || case.is_diverged(),
+                            "{}: PHP encoded input this crate can't express: {php}",
+                            case.context(step)
+                        ),
+                    }
+                }
+                "decode" | "decode_hex" => {
+                    let Value::String(hash) = argument(&case, &args[0]) else {
+                        // Bytes that aren't UTF-8 aren't a `&str`. PHP rejects them too.
+                        assert!(php_rejected(php), "{}: {php}", case.context(step));
+                        skipped += 1;
+                        continue;
+                    };
+                    let hashids = case.hashids(step);
+                    if call == "decode" {
+                        match hashids.decode(&hash) {
+                            Ok(numbers) => assert_eq!(
+                                Some(
+                                    numbers
+                                        .iter()
+                                        .map(|number| u128::from(*number))
+                                        .collect::<Vec<_>>()
+                                ),
+                                php_numbers(&php["ok"]),
+                                "{}: PHP gave {}",
+                                case.context(step),
+                                php["ok"]
+                            ),
+                            Err(error) => check_decode_error(&case, step, &hash, error, php),
+                        }
+                    } else {
+                        match hashids.decode_hex(&hash) {
+                            Ok(hex) => assert_eq!(php["ok"], Value::String(hex), "{}", case.context(step)),
+                            Err(error) => check_decode_error(&case, step, &hash, error, php),
+                        }
+                    }
+                }
+                "encode_hex" => {
+                    let hex = args[0].as_str().expect("hexadecimal text");
+                    match case.hashids(step).encode_hex(hex) {
+                        Ok(hash) => assert_eq!(php["ok"], Value::String(hash), "{}", case.context(step)),
+                        Err(error @ (Error::Empty | Error::NotHex)) => {
+                            assert_eq!(php["ok"], "", "{}: {error}", case.context(step));
+                        }
+                        Err(error) => panic!("{}: {error} while PHP gave {php}", case.context(step)),
+                    }
+                }
+                "new_math" => {
+                    case.created(step, None);
+                    skipped += 1;
+                }
+                call if INTERNAL_OPS.contains(&call) => skipped += 1,
+                _ => {
+                    assert!(
+                        case.is_diverged(),
+                        "{}: a step nothing checked",
+                        case.context(step)
+                    );
+                    skipped += 1;
+                }
+            }
+        }
+        checked += case.steps.len() - skipped;
+        left += skipped;
+    }
+    eprintln!("{group}: {checked} steps checked against PHP, {left} left to other tests");
+}
+
+/// Why a decode this crate refused is right, given what PHP made of the same hash.
+fn check_decode_error(case: &Case<'_>, step: usize, hash: &str, error: Error, php: &Value) {
+    let context = case.context(step);
+    if php.get("throws").is_some() {
+        // PHP throws when a decoded number above PHP_INT_MAX reaches dechex().
+        assert_eq!(error, Error::InvalidHash, "{context}: PHP throws {php}");
+    } else if php_rejected(php) {
+        assert!(
+            matches!(error, Error::Empty | Error::InvalidHash | Error::OutOfRange),
+            "{context}: {error} where PHP gave nothing"
+        );
+    } else if hash.trim_matches(|c| TRIMMED.contains(&c)) != hash {
+        assert_eq!(
+            error,
+            Error::InvalidHash,
+            "{context}: whitespace around a hash isn't trimmed"
+        );
+    } else if php["ok"].as_array().is_some_and(|numbers| !numbers.is_empty()) {
+        // PHP decodes numbers of any size. This crate returns them up to u64::MAX; above that a canonical
+        // hash is out of range, and past u128::MAX it can't be checked.
+        let sizes = php_numbers(&php["ok"]);
+        assert!(
+            sizes
+                .as_ref()
+                .is_none_or(|numbers| numbers.iter().any(|number| *number > u64::MAX as u128)),
+            "{context}: PHP's numbers fit u64 and this crate refused them: {error}"
+        );
+        let expected = if sizes.is_some() {
+            Error::OutOfRange
+        } else {
+            Error::InvalidHash
+        };
+        assert_eq!(error, expected, "{context}: PHP returned {php}");
+    } else {
+        // A hash of numbers that didn't come from encode_hex(): PHP drops each number's first hex digit.
+        assert!(case.is_diverged(), "{context}: {error} while PHP gave {php}");
+        assert_eq!(error, Error::InvalidHash, "{context}");
+    }
+}
+
+#[test]
+fn construct() {
+    run("construct");
+}
+
+#[test]
+fn encode() {
+    run("encode");
+}
+
+#[test]
+fn decode() {
+    run("decode");
+}
+
+#[test]
+fn hex() {
+    run("hex");
+}
+
+#[test]
+fn helpers() {
+    run("helpers");
+}

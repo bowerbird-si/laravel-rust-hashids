@@ -44,264 +44,467 @@ verified = 2026-12-05
 [[ability]]
 id = "hashids.construct"
 upstream = "`new Hashids($salt = '', $minHashLength = 0, $alphabet = 'abcdefghij…')`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/src/hashids.rs::inspect_tables_match_php",
+  "crates/core/tests/conformance.rs::construct",
+  "conformance/fixtures/cases/construct.json#default",
+  "conformance/fixtures/cases/construct.json#all-parameters",
+]
 
 # Empty, ASCII, multibyte, whitespace, long salts; invalid UTF-8 given as bytes.
 [[ability]]
 id = "hashids.construct.salt"
 upstream = "`$this->salt = mb_convert_encoding($salt, 'UTF-8', mb_detect_encoding($salt))`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/src/hashids.rs::inspect_tables_match_php",
+  "conformance/fixtures/cases/construct.json#salt-multibyte",
+  "conformance/fixtures/cases/construct.json#salt-long",
+  "conformance/fixtures/cases/construct.json#salt-spaces",
+]
 
 # `"\n"`, `"\na"`, `"a\n"`, `"a\nb"`, `"a\r\nb"`, single and multi-number.
 [[ability]]
 id = "hashids.construct.salt.line-feed"
 upstream = "A salt with LF: `multiByteSplit()` glues LF to the previous scalar"
-status = "planned"
+status = "diverged"
+reason = "A salt with a line feed is split wrongly: \"\\n\" and \"\\na\" produce hashes that depend on a regular-expression defect, and \"a\\n\", \"a\\nb\" and \"a\\r\\nb\" crash with ValueError. Rejects a salt that contains a line feed, before anything is hashed."
+tests = [
+  "crates/core/src/tests.rs::salt_with_line_feed_is_rejected",
+  "conformance/fixtures/cases/construct.json#salt-a-lf-b",
+]
 
 # 0, 1, 10, 23, 30, 999, 1000; decode of each.
 [[ability]]
 id = "hashids.construct.min-hash-length"
 upstream = "`$minHashLength` (padding and guards)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/src/tests.rs::the_minimum_length_applies_to_decoding_too",
+  "crates/core/tests/conformance.rs::encode",
+  "conformance/fixtures/cases/encode.json#min-length-1000",
+]
 
 # -1, -5, 100000, 2**31.
 [[ability]]
 id = "hashids.construct.min-hash-length.limits"
 upstream = "A negative value acts as 0; no upper bound"
-status = "planned"
+status = "diverged"
+reason = "The minimum length has no upper bound, so a large value pads every hash to that length, and a negative value pads nothing. The minimum length is 0 to 1024. Anything else is a configuration error."
+tests = [
+  "crates/core/src/tests.rs::min_length_above_1024_is_rejected",
+  "conformance/fixtures/cases/construct.json#min-length-one-million",
+]
 
 # Duplicates (ASCII and `零0一1…七7七8八9九`), custom alphabets, empty string.
 [[ability]]
 id = "hashids.construct.alphabet"
 upstream = "Default alphabet; `array_unique(multiByteSplit($alphabet))` keeps the first occurrence"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/src/hashids.rs::inspect_tables_match_php",
+  "conformance/fixtures/cases/construct.json#alphabet-duplicates-unicode",
+  "conformance/fixtures/cases/construct.json#alphabet-duplicates-ascii",
+]
 
 # Invalid UTF-8 and Latin-1 bytes as alphabet.
 [[ability]]
 id = "hashids.construct.alphabet-encoding"
 upstream = "`mb_convert_encoding($alphabet, 'UTF-8', mb_detect_encoding($alphabet))`"
-status = "planned"
+status = "diverged"
+reason = "An alphabet or salt that isn't valid UTF-8 is treated as ASCII, because that is PHP's first guess, and every byte that isn't valid UTF-8 becomes a question mark. Text is valid UTF-8 by type. There is nothing to detect, replace or re-encode."
+tests = [
+  "crates/core/src/tests.rs::invalid_utf8_cannot_be_a_salt_or_alphabet",
+  "conformance/fixtures/cases/construct.json#alphabet-invalid-utf8-latin1",
+]
 
 # `1234567890`, 15 unique plus duplicates, 15 multibyte characters.
 [[ability]]
 id = "hashids.construct.alphabet-short"
 upstream = "`mb_strlen($alphabet) < 16` throws `InvalidArgumentException`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/tests.rs::php_configuration_errors_keep_php_messages",
+  "conformance/fixtures/cases/construct.json#alphabet-fifteen-with-duplicates",
+]
 
 # `a cdefghijklmnopqrstuvwxyz`; 15 unique plus a space.
 [[ability]]
 id = "hashids.construct.alphabet-space"
 upstream = "`mb_strpos($alphabet, ' ') !== false` throws `InvalidArgumentException`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/tests.rs::php_configuration_errors_keep_php_messages",
+  "conformance/fixtures/cases/construct.json#alphabet-sixteen-with-space",
+]
 
 # Tab, CR, NUL, VT, FF, NBSP, NEL in the alphabet; round trip of each.
 [[ability]]
 id = "hashids.construct.alphabet.whitespace-control"
 upstream = "Other whitespace and control characters are accepted (then break `decode` through `trim()`)"
-status = "planned"
+status = "diverged"
+reason = "An alphabet may contain a tab, a carriage return, NUL and other whitespace or control characters. A hash that ends with one of them then fails to decode, because decode() trims them. Rejects an alphabet with any whitespace or control character. A space keeps PHP's own error."
+tests = [
+  "crates/core/src/tests.rs::alphabet_with_whitespace_or_control_is_rejected",
+  "conformance/fixtures/cases/construct.json#alphabet-tab",
+]
 
 # 257 unique characters, 300 multibyte characters.
 [[ability]]
 id = "hashids.construct.alphabet.max-length"
 upstream = "No upper bound on alphabet size"
-status = "planned"
+status = "diverged"
+reason = "An alphabet may have any number of characters. At most 256 unique characters."
+tests = [
+  "crates/core/src/tests.rs::alphabet_above_256_unique_is_rejected",
+  "conformance/fixtures/cases/construct.json#alphabet-257-unique",
+]
 
 # Alphabets without separator characters (`abdegjklmnopqrvw`, `0123456789abdegj`), with all 14, tiny ones.
 [[ability]]
 id = "hashids.construct.seps"
 upstream = "`$seps = 'cfhistuCFHISTU'`; intersection and difference; `SEP_DIV = 3.5` rebalancing"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/hashids.rs::inspect_tables_match_php",
+  "crates/core/src/tests.rs::php_divisors_shape_guards_and_separators",
+  "conformance/fixtures/cases/construct.json#alphabet-no-separators",
+]
 
 # `cCsSfFhHuUiItT01`, `cfhistuCFHISTU01` (alphabet `01`, guard `c`), default.
 [[ability]]
 id = "hashids.construct.guards"
 upstream = "`GUARD_DIV = 12`; guards from the alphabet, or from the separators when it has fewer than 3 characters"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/hashids.rs::inspect_tables_match_php",
+  "crates/core/src/tests.rs::php_divisors_shape_guards_and_separators",
+  "conformance/fixtures/cases/construct.json#alphabet-all-separators",
+]
 
 # Values read from the class.
 [[ability]]
 id = "hashids.constants"
 upstream = "Public `Hashids::GUARD_DIV = 12` and `Hashids::SEP_DIV = 3.5`"
-status = "planned"
+status = "diverged"
+reason = "Hashids::GUARD_DIV (12) and Hashids::SEP_DIV (3.5) are public constants. The two divisors are private."
+tests = [
+  "crates/core/src/tests.rs::php_divisors_shape_guards_and_separators",
+  "conformance/fixtures/cases/construct.json#constants",
+]
 
 # Each operation on both backends, including values above `PHP_INT_MAX`.
 [[ability]]
 id = "hashids.math"
 upstream = "`MathInterface`: `add`, `multiply`, `divide`, `mod`, `greaterThan`, `intval`, `strval`, `get`; classes `Gmp` and `BCMath`"
-status = "planned"
+status = "diverged"
+reason = "A MathInterface with a Gmp and a BCMath class does the arithmetic on decimal strings. Rust uses u64 with checked u128 arithmetic; Go uses integers and math/big. There are no math classes."
+tests = [
+  "crates/core/src/tests.rs::arithmetic_needs_no_math_extension",
+  "conformance/fixtures/cases/helpers.json#math-bcmath",
+]
 
 # Which backend a fresh instance reports in each lane; the message.
 [[ability]]
 id = "hashids.math.extension"
 upstream = "Protected `getMathExtension()`: GMP first, then BCMath, else `RuntimeException`"
-status = "planned"
+status = "diverged"
+reason = "The constructor picks GMP when the extension is loaded, then BCMath, and throws RuntimeException without either. Nothing to select or install."
+tests = [
+  "crates/core/src/tests.rs::arithmetic_needs_no_math_extension",
+  "conformance/fixtures/cases/construct.json#math-backend",
+]
 
 # PHP's 14 default and 14 custom vectors, zeros, 20 numbers, `PHP_INT_MAX`.
 [[ability]]
 id = "hashids.encode"
 upstream = "`encode(...$numbers)`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::encode",
+  "conformance/fixtures/cases/encode.json#default-one-to-twenty",
+  "conformance/fixtures/cases/encode.json#custom-one-two-three",
+]
 
 # `[1, 2, 3]`, `['1', 2, '3']`, `[]`, `[1], [2]`.
 [[ability]]
 id = "hashids.encode.array"
 upstream = "`encode([1, 2, 3])`: one array argument is the number list"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/tests/conformance.rs::encode",
+  "crates/core/src/tests.rs::an_array_argument_is_the_list_of_numbers",
+  "conformance/fixtures/cases/encode.json#array-single-argument",
+]
 
 # `[5 => 1, 2 => 2]`, `[1 => 7]`.
 [[ability]]
 id = "hashids.encode.array-keys"
 upstream = "`foreach ($numbers as $i => $number)` uses the array's keys as `$i`"
-status = "planned"
+status = "diverged"
+reason = "encode([5 => 1, 2 => 2]) uses the array's keys as the positions in the lottery sum and the separator. Takes a slice, so positions are indices."
+tests = [
+  "crates/core/src/tests.rs::slices_have_no_keys_to_use_as_positions",
+  "conformance/fixtures/cases/encode.json#array-keys-sparse",
+]
 
 # Leading zeros, plus sign, spaces, `1e3`, Unicode digits; backend differences.
 [[ability]]
 id = "hashids.encode.numeric-string"
 upstream = "Digit strings such as `'123'`, `'01'`, `'9223372036854775807'`"
-status = "planned"
+status = "diverged"
+reason = "encode() accepts digit strings, of any length. With GMP, a leading zero makes the string an octal number, and '08' is rejected. Takes integers. A digit string isn't an input."
+tests = [
+  "crates/core/src/tests.rs::digit_strings_are_not_input",
+  "conformance/fixtures/cases/encode.json#numeric-string-leading-zeros",
+]
 
 # Empty calls.
 [[ability]]
 id = "hashids.encode.empty"
 upstream = "`encode()` and `encode([])` return `''`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/tests/conformance.rs::encode",
+  "crates/core/src/tests.rs::errors_name_their_cause",
+  "conformance/fixtures/cases/encode.json#no-arguments",
+]
 
 # Each shape, including a warning for arrays and an `Error` for an object.
 [[ability]]
 id = "hashids.encode.invalid"
 upstream = "`ctype_digit((string) $number)` fails: negative, `'6B'`, `'123a'`, `null`, nested arrays return `''`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/tests/conformance.rs::encode",
+  "crates/core/src/tests.rs::floats_booleans_and_other_values_are_not_input",
+  "conformance/fixtures/cases/encode.json#negative",
+]
 
 # `1.0`, `1.5`, `1e3`, `1e19`, `true`, `false`, `0x1A`.
 [[ability]]
 id = "hashids.encode.coercion"
 upstream = "Floats and bools are cast with `(string)`"
-status = "planned"
+status = "diverged"
+reason = "Floats and booleans are cast with (string): encode(1.0), encode(1e3) and encode(true) encode 1, 1000 and 1; encode(1.5) and encode(false) give an empty string. Takes integers. A float or a boolean doesn't compile."
+tests = [
+  "crates/core/src/tests.rs::floats_booleans_and_other_values_are_not_input",
+  "conformance/fixtures/cases/encode.json#float-integral",
+]
 
-# `i64::MAX`, `i64::MAX + 1`, `u64::MAX`, `u64::MAX + 1`, 39 digits, `u128::MAX`-range values.
+# `i64::MAX + 1`, `u64::MAX + 1`, 39 digits, `u128::MAX`-range values, and the binary64 threshold `2^1024 - 2^970` on both sides.
 [[ability]]
 id = "hashids.encode.big"
 upstream = "Digit strings above `PHP_INT_MAX` through GMP or BCMath"
-status = "planned"
+status = "diverged"
+reason = "A digit string of any length encodes, through GMP or BCMath. Rust encodes u64; Go encodes int64, uint64 and, with EncodeBig, math/big."
+tests = [
+  "crates/core/src/tests.rs::every_number_type_encodes_the_same",
+  "conformance/fixtures/cases/encode.json#39-digits",
+]
 
-# `i64::MAX`, `i64::MAX + 1`, `u64::MAX`, `2^1024 - 2^970 - 1`, `2^1024 - 2^970` in first and middle position; big value in last position (no separator).
+# `i64::MAX`, `i64::MAX + 1` and `u64::MAX` before another number, in first and middle position; `u64::MAX` in last position (no separator).
 [[ability]]
 id = "hashids.encode.separator-saturate"
 upstream = "`$number %= (mb_ord($last, 'UTF-8') + $i)` uses native `%` on non-final numbers (Hashids.php:114)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/tests.rs::the_separator_of_a_big_number_follows_php",
+  "conformance/fixtures/cases/encode.json#u64-max-then-one",
+]
 
 # 1, 10, 23, 30, 999, 1000; one short of the length (single leading guard); decode of each.
 [[ability]]
 id = "hashids.encode.min-hash-length"
 upstream = "Guards on both sides and the padding loop with centred trimming"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::encode",
+  "crates/core/src/tests.rs::the_minimum_length_applies_to_decoding_too",
+  "conformance/fixtures/cases/encode.json#min-length-one-short",
+]
 
 # PHP's 16 vectors, 12 and 13 character boundaries, `0000000000000`, upper and lower case.
 [[ability]]
 id = "hashids.encode.hex"
 upstream = "`encodeHex($str)`: `chunk_split($str, 12)`, `hexdec('1' . $chunk)`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::hex",
+  "crates/core/src/tests.rs::hex_vectors_match_php",
+  "conformance/fixtures/cases/hex.json#default-deadbeef",
+]
 
 # `z`, `0x1`, whitespace, `g`, empty.
 [[ability]]
 id = "hashids.encode.hex.invalid"
 upstream = "`ctype_xdigit($str)` fails or the string is empty: `''`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/tests/conformance.rs::hex",
+  "crates/core/src/tests.rs::invalid_input_is_an_error_not_an_empty_result",
+  "conformance/fixtures/cases/hex.json#invalid-z",
+]
 
 # Every encode vector, many numbers, `u64::MAX`, zero.
 [[ability]]
 id = "hashids.decode"
 upstream = "`decode(string $hash): array`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::decode",
+  "conformance/fixtures/cases/decode.json#many-numbers",
+  "conformance/fixtures/cases/decode.json#two-guards",
+]
 
 # Wrong salt (including a decode that succeeds with other numbers), changed character, changed separator (`r912Gwjo8KRjYU8` / `r912Gwjo8KRjYc8`), guard in the middle, unknown character, length mismatch.
 [[ability]]
 id = "hashids.decode.invalid"
 upstream = "The re-encoded numbers differ from the hash: `[]`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::decode",
+  "crates/core/src/tests.rs::invalid_input_is_an_error_not_an_empty_result",
+  "conformance/fixtures/cases/decode.json#changed-separator",
+]
 
 # Empty, whitespace-only, `"0"`.
 [[ability]]
 id = "hashids.decode.empty"
 upstream = "`trim($hash)` is falsy: `[]`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::decode",
+  "crates/core/src/tests.rs::errors_name_their_cause",
+  "conformance/fixtures/cases/decode.json#zero-string",
+]
 
 # Each character on each side, NBSP and other Unicode whitespace (not trimmed), tab alphabet round trip.
 [[ability]]
 id = "hashids.decode.trim"
 upstream = "`trim($hash)` removes `\" \\t\\n\\r\\0\\x0B\"` from both ends"
-status = "planned"
+status = "diverged"
+reason = "decode() removes spaces, tabs, line feeds, carriage returns, NUL and vertical tabs from both ends of the hash first. Whitespace around a hash makes it invalid."
+tests = [
+  "crates/core/src/tests.rs::whitespace_around_a_hash_is_not_trimmed",
+  "conformance/fixtures/cases/decode.json#trim-spaces",
+]
 
 # Type of each value: `i64::MAX`, `i64::MAX + 1`, `u64::MAX`, `u64::MAX + 1`, 39 digits, 40 digits.
 [[ability]]
 id = "hashids.decode.big"
 upstream = "Values above `PHP_INT_MAX` come back as decimal strings"
-status = "planned"
+status = "diverged"
+reason = "A value above PHP_INT_MAX comes back as a decimal string; the others as integers. Rust returns u64: the same values up to u64::MAX, and an out-of-range error for a canonical hash above it. Go returns typed integers."
+tests = [
+  "crates/core/src/tests.rs::numbers_above_u64_are_out_of_range_or_invalid",
+  "conformance/fixtures/cases/decode.json#above-u64-max",
+]
 
 # PHP's 16 vectors, `0000000000000`, two chunks.
 [[ability]]
 id = "hashids.decode.hex"
 upstream = "`decodeHex(string $hash): string`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/core/tests/conformance.rs::hex",
+  "crates/core/src/tests.rs::hex_vectors_match_php",
+  "conformance/fixtures/cases/hex.json#thirteen-zeros",
+]
 
 # `Ewi5` (`encode(31, 31)` → `"ff"`), `encode(47)` → `"f"`, `encode(0)` → `""`, `[0x1ab, 0x1cd]` → `"abcd"`.
 [[ability]]
 id = "hashids.decode.hex.no-marker"
 upstream = "`mb_substr(dechex($number), 1)` without checking the `1` nibble or chunk lengths"
-status = "planned"
+status = "diverged"
+reason = "decodeHex() drops the first hex digit of every number without checking that it was the marker encodeHex() wrote: decodeHex(encode(47)) gives \"f\". A number above PHP_INT_MAX reaches dechex() as a string and throws TypeError. Every number must carry the marker and the chunk lengths encode_hex() produces; otherwise the hash is invalid. Nothing throws."
+tests = [
+  "crates/core/src/tests.rs::decode_hex_requires_the_marker_php_drops",
+  "conformance/fixtures/cases/hex.json#decode-of-encode-47",
+]
 
 # `decodeHex(encode(u64::MAX))`.
 [[ability]]
 id = "hashids.decode.hex.big-typeerror"
 upstream = "`dechex()` rejects a value above `PHP_INT_MAX`: `TypeError`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/tests.rs::decode_hex_requires_the_marker_php_drops",
+  "conformance/fixtures/cases/hex.json#decode-of-encode-u64-max",
+]
 
 # Direct calls through a subclass: empty salt, short salt, long salt, multibyte, empty alphabet.
 [[ability]]
 id = "hashids.shuffle"
 upstream = "Protected `shuffle(string $alphabet, string $salt): string`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/hashids.rs::shuffle_vectors_match_php",
+  "conformance/fixtures/cases/helpers.json#shuffle-vectors",
+]
 
 # Distinct salts through `decode()` grow the cache.
 [[ability]]
 id = "hashids.shuffle.cache"
 upstream = "`$this->shuffledAlphabets[$key]` keeps every non-empty shuffle salt, without eviction"
-status = "planned"
+status = "diverged"
+reason = "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of every decoded hash picks a pair, so the cache grows with distinct inputs. No cache: every shuffle is computed again, in a few hundred operations."
+tests = [
+  "crates/core/src/tests.rs::no_shuffle_cache_grows_with_decodes",
+  "conformance/fixtures/cases/helpers.json#shuffle-cache-grows",
+]
 
 # Direct calls with ints, strings above `PHP_INT_MAX`, zero, one-character alphabets.
 [[ability]]
 id = "hashids.hash"
 upstream = "Protected `hash(string $input, string $alphabet): string`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/hashids.rs::hash_vectors_match_php",
+  "conformance/fixtures/cases/helpers.json#hash-vectors",
+]
 
 # Direct calls, including unknown characters on both backends and values above `PHP_INT_MAX`.
 [[ability]]
 id = "hashids.unhash"
 upstream = "Protected `unhash(string $input, string $alphabet): int|string`; an unknown character has position `false`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/hashids.rs::unhash_vectors_match_php",
+  "conformance/fixtures/cases/helpers.json#unhash-vectors",
+]
 
 # ASCII, multibyte, LF, CR LF, NEL (U+0085), NUL, empty.
 [[ability]]
 id = "hashids.multi-byte-split"
 upstream = "Protected `multiByteSplit(string $string): array` (`preg_split('/(?!^)(?=.)/u')`)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/tests.rs::alphabet_with_whitespace_or_control_is_rejected",
+  "conformance/fixtures/cases/helpers.json#multi-byte-split-vectors",
+]
 
 # `instanceof HashidsInterface`.
 [[ability]]
 id = "hashids.interface"
 upstream = "`HashidsInterface`: `encode`, `decode`, `encodeHex`, `decodeHex`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/core/src/tests.rs::errors_name_their_cause",
+  "crates/core/tests/conformance.rs::helpers",
+]
 
 # `getDefaultConnection()` on a fresh app.
 [[ability]]
@@ -556,4 +759,3 @@ status = "planned"
 id = "laravel-hashids.facade.alias"
 upstream = "Composer `extra.laravel.aliases`: `Hashids`"
 status = "planned"
-

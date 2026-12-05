@@ -2674,7 +2674,7 @@
         },
         {
             "id": "salt-invalid-utf8-latin1",
-            "ability": "hashids.construct.salt",
+            "ability": "hashids.construct.alphabet-encoding",
             "description": "A salt that isn't UTF-8: PHP detects ASCII and replaces the byte with a question mark.",
             "steps": [
                 {
@@ -2732,7 +2732,7 @@
         },
         {
             "id": "salt-invalid-utf8-ff",
-            "ability": "hashids.construct.salt",
+            "ability": "hashids.construct.alphabet-encoding",
             "description": "A salt with a byte no text encoding knows.",
             "steps": [
                 {

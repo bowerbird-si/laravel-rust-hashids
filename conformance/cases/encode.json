@@ -1433,7 +1433,7 @@
     },
     {
       "id": "threshold-below",
-      "ability": "hashids.encode.separator-saturate",
+      "ability": "hashids.encode.big",
       "description": "Just below 2^1024 - 2^970: still saturates to PHP_INT_MAX.",
       "steps": [
         {
@@ -1455,7 +1455,7 @@
     },
     {
       "id": "threshold-at",
-      "ability": "hashids.encode.separator-saturate",
+      "ability": "hashids.encode.big",
       "description": "2^1024 - 2^970: the float is infinite, so the separator index is 0.",
       "steps": [
         {
@@ -1477,7 +1477,7 @@
     },
     {
       "id": "threshold-above",
-      "ability": "hashids.encode.separator-saturate",
+      "ability": "hashids.encode.big",
       "description": "Above 2^1024 - 2^970.",
       "steps": [
         {
