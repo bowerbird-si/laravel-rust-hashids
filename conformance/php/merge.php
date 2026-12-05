@@ -38,10 +38,30 @@ $differences = 0;
 if (!is_dir("$fixtures/cases")) {
     mkdir("$fixtures/cases", 0o755, true);
 }
-// The alt lane runs a subclass with the other backend, so an inspect() reports another class and math
-// class by construction. Those two keys say which lane ran, not what PHP computed.
-$comparable = static function (array $result): array {
-    unset($result['ok']['class'], $result['ok']['math']);
+// The alt lane forces its backend through subclasses, so an instance reports another class and math class
+// there by construction. Those names say which lane ran, not what PHP computed: they are mapped back before
+// the lanes are compared.
+$probeClasses = [
+    'Conformance\\ProbeHashids' => 'Hashids\\Hashids',
+    'Conformance\\ProbeFactory' => 'Vinkla\\Hashids\\HashidsFactory',
+];
+$comparable = static function (array $result) use ($probeClasses): array {
+    $map = static function (mixed $value) use (&$map, $probeClasses): mixed {
+        if (is_array($value)) {
+            foreach ($value as &$item) {
+                $item = $map($item);
+            }
+            unset($item);
+
+            return $value;
+        }
+
+        return is_string($value) ? strtr($value, $probeClasses) : $value;
+    };
+    $result = $map($result);
+    if (is_array($result['ok'] ?? null)) {
+        unset($result['ok']['class'], $result['ok']['math']);
+    }
 
     return $result;
 };

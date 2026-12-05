@@ -19,7 +19,8 @@
     },
     "autoload-dev": {
         "files": [
-            "tests/Support.php"
+            "tests/Support.php",
+            "tests/Probes.php"
         ],
         "psr-4": {
             "Conformance\\": "tests/"

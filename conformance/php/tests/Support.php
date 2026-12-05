@@ -118,15 +118,6 @@ final class ProbeHashids extends Hashids
     }
 }
 
-/** The alt lane's factory, so connections built by the container use the forced backend too. */
-final class ProbeFactory extends HashidsFactory
-{
-    protected function getClient(array $config): Hashids
-    {
-        return new ProbeHashids($config['salt'], $config['length'], $config['alphabet']);
-    }
-}
-
 /** The manager with its inherited and protected methods exposed. */
 final class ProbeManager extends HashidsManager
 {
