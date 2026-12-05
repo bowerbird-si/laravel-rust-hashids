@@ -113,7 +113,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",

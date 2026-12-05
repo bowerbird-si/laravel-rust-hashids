@@ -57,7 +57,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -137,7 +137,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -268,7 +268,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -316,7 +316,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -553,7 +553,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -572,7 +572,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -857,7 +857,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -1001,7 +1001,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "s",
                             "min_hash_length": 0,
                             "alphabet": "rnelpgoa-y",
@@ -1165,7 +1165,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": 0,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",

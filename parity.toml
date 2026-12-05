@@ -37,7 +37,7 @@ source = "self"
 
 [parity]
 level = "partial"
-verified = 2026-12-04
+verified = 2026-12-05
 
 # One row per upstream ability. Each row's comment says what the fixtures and tests must show.
 # Derived alphabet, separators and guards for default and custom parameters (`inspect`).

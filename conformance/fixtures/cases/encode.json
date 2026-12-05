@@ -1522,6 +1522,9 @@
                         "010"
                     ],
                     "php": {
+                        "ok": "q2"
+                    },
+                    "php_alt": {
                         "ok": "vm"
                     }
                 },
@@ -1531,6 +1534,9 @@
                         "0010"
                     ],
                     "php": {
+                        "ok": "q2"
+                    },
+                    "php_alt": {
                         "ok": "vm"
                     }
                 },
@@ -1542,6 +1548,11 @@
                         }
                     ],
                     "php": {
+                        "ok": [
+                            8
+                        ]
+                    },
+                    "php_alt": {
                         "ok": [
                             10
                         ]
@@ -1561,6 +1572,12 @@
                         "08"
                     ],
                     "php": {
+                        "throws": {
+                            "class": "ValueError",
+                            "message": "gmp_mod(): Argument #1 ($num1) is not an integer string"
+                        }
+                    },
+                    "php_alt": {
                         "ok": "q2"
                     }
                 }

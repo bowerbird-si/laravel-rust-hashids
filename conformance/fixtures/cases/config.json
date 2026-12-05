@@ -266,7 +266,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "alerts",
                             "min_hash_length": 8,
                             "alphabet": "ExVQPyam0AJ8XG46O9vRZ7BrMbe35NYLzqoljKwpng1k",
@@ -461,7 +461,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "",
                             "min_hash_length": -3,
                             "alphabet": "gjklmnopqrvwxyzABDEGJKLMNOPQRVWXYZ1234567890",
@@ -507,7 +507,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "this is my salt",
                             "min_hash_length": 30,
                             "alphabet": "5lj92odbkeyrqg136pw8mna0",
@@ -751,7 +751,7 @@
                         "ok": {
                             "class": "Hashids\\Hashids",
                             "interface": true,
-                            "math": "Hashids\\Math\\BCMath",
+                            "math": "Hashids\\Math\\Gmp",
                             "salt": "x",
                             "min_hash_length": 0,
                             "alphabet": "KplxoezOvL4BmGYnMZVw90gQ2EXDJk63qW785yaRNP1j",
