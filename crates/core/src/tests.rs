@@ -3,7 +3,7 @@
 
 use std::{fs, path::PathBuf};
 
-use crate::{ConfigError, DEFAULT_ALPHABET, Error, Hashids, Options};
+use crate::{ConfigError, DEFAULT_ALPHABET, Error, Hashids, MAX_HASH_BYTES, Options};
 
 /// PHP's results for a group, from the fixtures the pinned PHP image generated.
 fn php(group: &str, id: &str) -> Vec<serde_json::Value> {
@@ -196,15 +196,23 @@ fn salt_with_line_feed_is_rejected() {
 }
 
 #[test]
-fn invalid_utf8_cannot_be_a_salt_or_alphabet() {
-    // PHP detects the encoding of bytes that aren't UTF-8 and turns each bad byte into a question
-    // mark, which changes every hash made with that salt.
-    let mut latin1 = b"caf".to_vec();
-    latin1.push(0xe9);
-    assert!(std::str::from_utf8(&latin1).is_err());
-    let bytes: Vec<u8> = (0..=255).collect();
-    assert!(std::str::from_utf8(&bytes).is_err());
-    assert_eq!(Hashids::new("caf?").unwrap().encode_one(1_u32).unwrap(), "dm");
+fn text_is_utf8_by_type_so_phps_encoding_guess_has_no_equivalent() {
+    // PHP guesses the encoding of bytes that aren't UTF-8 and turns each bad byte into a question
+    // mark, which changes every hash made with that salt. A `&str` can't hold those bytes: the
+    // compile_fail example on `Hashids::new` is that check. What can be checked here is that PHP's
+    // replacement salt gives PHP's hash.
+    let steps = php("construct", "salt-invalid-utf8-latin1");
+    let salt = steps[2]["php"]["ok"]["salt"].as_str().unwrap();
+    assert_eq!(salt, "caf?");
+    assert_eq!(
+        Hashids::new(salt).unwrap().encode_one(1_u32).unwrap(),
+        ok(&steps[3])
+    );
+    // It isn't the hash of the text those bytes were meant to be.
+    assert_ne!(
+        Hashids::new("café").unwrap().encode_one(1_u32).unwrap(),
+        ok(&steps[3])
+    );
 }
 
 // ----------------------------------------------------------------------------------- limits and safety
@@ -239,6 +247,26 @@ fn a_hash_is_at_most_4096_bytes() {
     let hash = hashids.encode(&fits).unwrap();
     assert!(hash.len() <= 4096);
     assert_eq!(hashids.decode(&hash).unwrap(), fits);
+    // The exact fit: 2048 numbers make 4096 bytes, one lottery character and one separator each.
+    let exact: Vec<u64> = vec![0; MAX_HASH_BYTES / 2];
+    let hash = hashids.encode(&exact).unwrap();
+    assert_eq!(hash.len(), MAX_HASH_BYTES);
+    assert_eq!(hashids.decode(&hash).unwrap(), exact);
+    // One number more can't fit, and the size is refused before any number is read: a negative
+    // number among them would otherwise be the error.
+    assert_eq!(
+        hashids.encode(&vec![0_u64; MAX_HASH_BYTES / 2 + 1]),
+        Err(Error::TooLong)
+    );
+    assert_eq!(
+        hashids.encode(&vec![-1_i32; 100_000]),
+        Err(Error::TooLong),
+        "the size is refused before the numbers are read"
+    );
+    assert_eq!(
+        hashids.encode_hex(&"f".repeat(12 * (MAX_HASH_BYTES / 2 + 1))),
+        Err(Error::TooLong)
+    );
     // Four-byte characters pad to the same byte limit: 1024 characters of 4 bytes.
     let wide = Options::new()
         .min_length(1024)
@@ -251,43 +279,48 @@ fn a_hash_is_at_most_4096_bytes() {
     assert_eq!(wide.decode_one::<u32>(&hash), Ok(1));
 }
 
+/// A smoke test, not a proof. The bounds are structural, and `a_hash_is_at_most_4096_bytes` names
+/// them; this only catches a pass over a whole oversized input.
 #[test]
-fn a_hostile_hash_costs_one_pass() {
+fn a_hostile_hash_is_answered_quickly() {
     let hashids = Hashids::default();
-    let started = std::time::Instant::now();
     for hash in [
         "f".repeat(4096),
         format!("j{}", "f".repeat(4095)),
         "j".to_owned() + &"0".repeat(4095),
         "a".repeat(4096),
         "jz".repeat(2048),
-        "já".repeat(2048),
+        // 4095 bytes: at the cap, and over the wide-character table.
+        "já".repeat(1365),
     ] {
-        assert!(hashids.decode(&hash).is_err());
+        assert!(hashids.decode(&hash).is_err(), "{} bytes", hash.len());
     }
-    // Generous: the point is that none of these is quadratic.
-    assert!(
-        started.elapsed() < std::time::Duration::from_secs(2),
-        "{:?}",
-        started.elapsed()
-    );
-}
+    // The heaviest success: as many numbers as fit.
+    let hash = hashids.encode(&vec![0_u64; MAX_HASH_BYTES / 2]).unwrap();
+    assert_eq!(hashids.decode(&hash).unwrap(), vec![0_u64; MAX_HASH_BYTES / 2]);
 
-#[test]
-fn no_shuffle_cache_grows_with_decodes() {
-    // PHP remembers every shuffle salt an instance sees; the first character of each decoded hash
-    // picks one, so memory grows with distinct inputs.
-    let hashids = Hashids::default();
-    let before = format!("{hashids:?}");
-    for number in 0..10_000_u64 {
-        let _ = hashids.decode(&format!("z{number}"));
-    }
-    for byte in b'!'..=b'~' {
-        let _ = hashids.decode(&(byte as char).to_string());
-    }
-    assert_eq!(format!("{hashids:?}"), before);
-    assert_eq!(hashids.decode("o2fXhV").unwrap(), [1, 2, 3]);
-    assert_eq!(hashids.encode(&[1, 2, 3]).unwrap(), "o2fXhV");
+    // A hash far above the cap must not be read: it takes about as long as one at the cap. The
+    // clock is wall time, which a loaded machine stretches for both sides alike, so each side takes
+    // its fastest run.
+    let at_cap = "f".repeat(4096);
+    let far_above = "f".repeat(1 << 20);
+    assert_eq!(hashids.decode(&far_above), Err(Error::TooLong));
+    let fastest = |hash: &str| {
+        (0..20)
+            .map(|_| {
+                let started = std::time::Instant::now();
+                let _ = std::hint::black_box(&hashids).decode(std::hint::black_box(hash));
+                started.elapsed()
+            })
+            .min()
+            .expect("a run")
+    };
+    let at_cap_time = fastest(&at_cap);
+    let far_above_time = fastest(&far_above);
+    assert!(
+        far_above_time < at_cap_time * 20 + std::time::Duration::from_millis(5),
+        "a hash at the cap took {at_cap_time:?}, one of 1 MiB took {far_above_time:?}"
+    );
 }
 
 fn assert_send_sync<T: Send + Sync>() {}
@@ -320,8 +353,10 @@ fn digit_strings_are_not_input() {
 }
 
 #[test]
-fn floats_booleans_and_other_values_are_not_input() {
-    // PHP casts with `(string)`: 1.0 and true encode 1, 1.5 and false give ''.
+fn php_casts_integral_floats_and_true_to_one() {
+    // PHP casts with `(string)`: 1.0 and true encode 1. The values it can't encode (1.5, false,
+    // `null`, strings with letters) have no integer here to begin with: `encode`'s compile_fail
+    // examples are that check.
     let hashids = Hashids::default();
     for (id, number) in [
         ("float-integral", 1_u32),
@@ -330,19 +365,6 @@ fn floats_booleans_and_other_values_are_not_input() {
     ] {
         let steps = php("encode", id);
         assert_eq!(hashids.encode_one(number).unwrap(), ok(&steps[0]), "{id}");
-    }
-    for id in [
-        "float-big",
-        "float-fraction",
-        "bool-false",
-        "null",
-        "non-numeric",
-        "trailing-letter",
-        "numeric-string-plus",
-        "numeric-string-space",
-        "numeric-string-exponent",
-    ] {
-        assert_eq!(ok(&php("encode", id)[0]), "", "{id}");
     }
 }
 

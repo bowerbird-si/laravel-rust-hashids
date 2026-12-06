@@ -2,38 +2,59 @@
 //! results as the oracle. A failure names its case: `group/case-id`, step and operation.
 //!
 //! PHP's results that this crate replaces on purpose are checked against the replacement, ability by
-//! ability: `parity.toml` and the README's "Differences from PHP" list them.
+//! ability: `parity.toml` and the README's "Differences from PHP" list them, and
+//! `diverged_matches_parity_toml` keeps [`DIVERGED`] equal to that file.
 //!
 //! The steps that read PHP's protected state and helpers (`inspect`, `shuffle`, `hash`, `unhash`,
 //! `multi_byte_split`) need this crate's internals: `src/tests.rs` checks their vectors.
+//!
+//! Input this crate can't express (a digit string, a float, bytes that aren't UTF-8) is left to the
+//! compiler: the `compile_fail` examples on `encode` and on `Hashids::new`.
 
-#![allow(clippy::expect_used, clippy::unwrap_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::{fs, path::PathBuf};
+use std::{collections::BTreeSet, fs, path::PathBuf};
 
-use laravel_rust_hashids_core::{ConfigError, DEFAULT_ALPHABET, Error, Hashids, Options};
+use laravel_rust_hashids_core::{ConfigError, DEFAULT_ALPHABET, Error, Hashids, MAX_HASH_BYTES, Options};
 use serde_json::Value;
+
+/// The kind of a configuration error. The variants are `#[non_exhaustive]`, so this test compares
+/// kinds instead of values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    TooShort,
+    Space,
+    TooLong,
+    Character,
+    LineFeed,
+    Length,
+}
+
+impl Kind {
+    fn of(error: &ConfigError) -> Self {
+        match error {
+            ConfigError::AlphabetTooShort { .. } => Self::TooShort,
+            ConfigError::AlphabetSpace => Self::Space,
+            ConfigError::AlphabetTooLong { .. } => Self::TooLong,
+            ConfigError::AlphabetCharacter { .. } => Self::Character,
+            ConfigError::SaltLineFeed => Self::LineFeed,
+            ConfigError::MinLengthTooLarge { .. } => Self::Length,
+            _ => unreachable!("a configuration error this test doesn't know"),
+        }
+    }
+}
 
 /// The library abilities `parity.toml` marks diverged, with the configuration error that replaces PHP's
 /// behaviour where there is one.
-const DIVERGED: &[(&str, Option<ConfigError>)] = &[
-    (
-        "hashids.construct.salt.line-feed",
-        Some(ConfigError::SaltLineFeed),
-    ),
-    (
-        "hashids.construct.min-hash-length.limits",
-        Some(ConfigError::MinLengthTooLarge { min_length: 0 }),
-    ),
+const DIVERGED: &[(&str, Option<Kind>)] = &[
+    ("hashids.construct.salt.line-feed", Some(Kind::LineFeed)),
+    ("hashids.construct.min-hash-length.limits", Some(Kind::Length)),
     ("hashids.construct.alphabet-encoding", None),
     (
         "hashids.construct.alphabet.whitespace-control",
-        Some(ConfigError::AlphabetCharacter { character: ' ' }),
+        Some(Kind::Character),
     ),
-    (
-        "hashids.construct.alphabet.max-length",
-        Some(ConfigError::AlphabetTooLong { unique: 0 }),
-    ),
+    ("hashids.construct.alphabet.max-length", Some(Kind::TooLong)),
     ("hashids.constants", None),
     ("hashids.math", None),
     ("hashids.math.extension", None),
@@ -41,17 +62,13 @@ const DIVERGED: &[(&str, Option<ConfigError>)] = &[
     ("hashids.encode.numeric-string", None),
     ("hashids.encode.coercion", None),
     ("hashids.encode.big", None),
-    (
-        "hashids.decode.trim",
-        Some(ConfigError::AlphabetCharacter { character: '\t' }),
-    ),
+    ("hashids.max-hash-bytes", None),
+    ("hashids.decode.trim", Some(Kind::Character)),
     ("hashids.decode.big", None),
     ("hashids.decode.hex.no-marker", None),
+    ("hashids.decode.hex.big-typeerror", None),
     ("hashids.shuffle.cache", None),
-    (
-        "hashids.multi-byte-split",
-        Some(ConfigError::AlphabetCharacter { character: '\n' }),
-    ),
+    ("hashids.multi-byte-split", Some(Kind::Character)),
 ];
 
 /// Steps that read PHP's protected state and helpers: `src/tests.rs` checks their vectors.
@@ -95,6 +112,14 @@ impl Case<'_> {
 
     fn is_diverged(&self) -> bool {
         DIVERGED.iter().any(|(ability, _)| *ability == self.ability)
+    }
+
+    /// The configuration error that replaces PHP's behaviour for this case's ability, where there is one.
+    fn replacement(&self) -> Option<Kind> {
+        DIVERGED
+            .iter()
+            .find(|(ability, _)| *ability == self.ability)
+            .and_then(|(_, kind)| *kind)
     }
 
     /// The instance a step works on: `h1` by default, a handle name, or `{"$step": n}`.
@@ -238,29 +263,6 @@ fn php_numbers(php: &Value) -> Option<Vec<u128>> {
         .collect()
 }
 
-fn same_kind(error: &ConfigError, other: &ConfigError) -> bool {
-    matches!(
-        (error, other),
-        (
-            ConfigError::AlphabetTooShort { .. },
-            ConfigError::AlphabetTooShort { .. }
-        ) | (ConfigError::AlphabetSpace, ConfigError::AlphabetSpace)
-            | (
-                ConfigError::AlphabetTooLong { .. },
-                ConfigError::AlphabetTooLong { .. }
-            )
-            | (
-                ConfigError::AlphabetCharacter { .. },
-                ConfigError::AlphabetCharacter { .. }
-            )
-            | (ConfigError::SaltLineFeed, ConfigError::SaltLineFeed)
-            | (
-                ConfigError::MinLengthTooLarge { .. },
-                ConfigError::MinLengthTooLarge { .. }
-            )
-    )
-}
-
 fn run(group: &str) {
     let mut checked = 0;
     let mut left = 0;
@@ -295,7 +297,7 @@ fn run(group: &str) {
                 .unwrap_or(&[]);
             let php = &case.steps[step]["php"];
             let call = case.steps[step]["call"].as_str().expect("a call");
-            // A construct this crate rejects on purpose leaves no instance for the steps after it.
+            // A construct this crate rejected on purpose leaves no instance for the steps after it.
             if case.handles[case.target(step)].is_none() && call != "construct" {
                 assert!(
                     case.is_diverged(),
@@ -328,28 +330,26 @@ fn run(group: &str) {
                         case.created(step, None);
                     }
                     Some(Err(error)) => {
-                        let (_, replacement) = DIVERGED
-                            .iter()
-                            .find(|(diverged, _)| *diverged == ability)
-                            .unwrap_or_else(|| {
-                                panic!("{}: {error:?} where PHP succeeded: {php}", case.context(step))
-                            });
-                        assert!(
-                            replacement
-                                .as_ref()
-                                .is_some_and(|replacement| same_kind(&error, replacement)),
+                        let replacement = case.replacement().unwrap_or_else(|| {
+                            panic!("{}: {error:?} where PHP succeeded: {php}", case.context(step))
+                        });
+                        assert_eq!(
+                            Kind::of(&error),
+                            replacement,
                             "{}: {error:?} isn't the documented replacement",
                             case.context(step)
                         );
                         case.created(step, None);
                     }
                     None => {
+                        // Settings this crate can't express: the compiler is the check.
                         assert!(
                             case.is_diverged(),
                             "{}: settings this crate can't express: {php}",
                             case.context(step)
                         );
                         case.created(step, None);
+                        skipped += 1;
                     }
                 },
                 "encode" => {
@@ -360,11 +360,13 @@ fn run(group: &str) {
                     match encode_input(&args) {
                         Input::Numbers(numbers) => match case.hashids(step).encode(&numbers) {
                             Ok(hash) => assert_eq!(php["ok"], Value::String(hash), "{}", case.context(step)),
-                            Err(error) => assert!(
-                                php_rejected(php) || case.is_diverged(),
-                                "{}: {error} while PHP gave {php}",
+                            // The one divergence on this path: PHP caps nothing.
+                            Err(Error::TooLong) => assert!(
+                                case.ability == "hashids.max-hash-bytes" && php.get("ok").is_some(),
+                                "{}: the hash is too long while PHP gave {php}",
                                 case.context(step)
                             ),
+                            Err(error) => panic!("{}: {error} while PHP gave {php}", case.context(step)),
                         },
                         Input::Empty => {
                             assert_eq!(
@@ -380,11 +382,15 @@ fn run(group: &str) {
                                 case.context(step)
                             );
                         }
-                        Input::Inexpressible => assert!(
-                            php_rejected(php) || case.is_diverged(),
-                            "{}: PHP encoded input this crate can't express: {php}",
-                            case.context(step)
-                        ),
+                        Input::Inexpressible => {
+                            // The compiler refuses it: `encode`'s compile_fail examples.
+                            assert!(
+                                php_rejected(php) || case.is_diverged(),
+                                "{}: PHP encoded input this crate can't express: {php}",
+                                case.context(step)
+                            );
+                            skipped += 1;
+                        }
                     }
                 }
                 "decode" | "decode_hex" => {
@@ -430,6 +436,7 @@ fn run(group: &str) {
                 }
                 "new_math" => {
                     case.created(step, None);
+                    assert!(case.is_diverged(), "{}", case.context(step));
                     skipped += 1;
                 }
                 call if INTERNAL_OPS.contains(&call) => skipped += 1,
@@ -446,14 +453,23 @@ fn run(group: &str) {
         checked += case.steps.len() - skipped;
         left += skipped;
     }
-    eprintln!("{group}: {checked} steps checked against PHP, {left} left to other tests");
+    eprintln!("{group}: {checked} steps checked against PHP, {left} left to other checks");
 }
 
 /// Why a decode this crate refused is right, given what PHP made of the same hash.
 fn check_decode_error(case: &Case<'_>, step: usize, hash: &str, error: Error, php: &Value) {
     let context = case.context(step);
-    if php.get("throws").is_some() {
-        // PHP throws when a decoded number above PHP_INT_MAX reaches dechex().
+    if hash.len() > MAX_HASH_BYTES {
+        // The cap on a hash's length. PHP decodes a hash of any length.
+        assert_eq!(
+            case.ability, "hashids.max-hash-bytes",
+            "{context}: {error} on a hash above the cap"
+        );
+        assert_eq!(error, Error::TooLong, "{context}: PHP gave {php}");
+    } else if php.get("throws").is_some() {
+        // PHP throws when a decoded number above PHP_INT_MAX reaches dechex(). Here the hash is one
+        // without the marker, and nothing throws.
+        assert!(case.is_diverged(), "{context}: {error} where PHP throws {php}");
         assert_eq!(error, Error::InvalidHash, "{context}: PHP throws {php}");
     } else if php_rejected(php) {
         assert!(
@@ -483,9 +499,27 @@ fn check_decode_error(case: &Case<'_>, step: usize, hash: &str, error: Error, ph
         };
         assert_eq!(error, expected, "{context}: PHP returned {php}");
     } else {
-        // A hash of numbers that didn't come from encode_hex(): PHP drops each number's first hex digit.
+        // A hash of numbers that didn't come from encode_hex(): PHP drops each number's first hex
+        // digit. The hash decodes as numbers, and one of them lacks the marker.
         assert!(case.is_diverged(), "{context}: {error} while PHP gave {php}");
         assert_eq!(error, Error::InvalidHash, "{context}");
+        let numbers = case
+            .hashids(step)
+            .decode(hash)
+            .unwrap_or_else(|error| panic!("{context}: the hash doesn't decode as numbers: {error}"));
+        assert!(
+            numbers.iter().enumerate().any(|(index, &number)| {
+                number == 0 || {
+                    let digits = number.ilog(16) as usize + 1;
+                    // No marker in front; or a marker without the chunk's full 12 digits, which
+                    // every chunk but the last has.
+                    !(2..=13).contains(&digits)
+                        || number >> (4 * (digits - 1)) != 1
+                        || (index + 1 < numbers.len() && digits != 13)
+                }
+            }),
+            "{context}: every number carries the marker"
+        );
     }
 }
 
@@ -512,4 +546,27 @@ fn hex() {
 #[test]
 fn helpers() {
     run("helpers");
+}
+
+/// [`DIVERGED`] and `parity.toml` name the same library abilities.
+#[test]
+fn diverged_matches_parity_toml() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../parity.toml");
+    let text = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let table: toml::Value =
+        toml::from_str(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let in_toml: BTreeSet<String> = table["ability"]
+        .as_array()
+        .expect("`[[ability]]` rows")
+        .iter()
+        .filter(|row| row["status"].as_str() == Some("diverged"))
+        .filter_map(|row| row["id"].as_str())
+        .filter(|id| id.starts_with("hashids."))
+        .map(str::to_owned)
+        .collect();
+    let here: BTreeSet<String> = DIVERGED
+        .iter()
+        .map(|(ability, _)| (*ability).to_owned())
+        .collect();
+    assert_eq!(here, in_toml);
 }

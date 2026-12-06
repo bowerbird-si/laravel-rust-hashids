@@ -71,7 +71,13 @@ impl Default for Hashids {
 impl Hashids {
     /// Builds a `Hashids` with PHP's default minimum length and alphabet.
     ///
-    /// PHP: `new Hashids($salt)`.
+    /// PHP: `new Hashids($salt)`. The salt is text: PHP guesses an encoding for bytes that aren't
+    /// UTF-8 and replaces each bad byte with a question mark, which changes every hash. Those bytes
+    /// don't compile here:
+    ///
+    /// ```compile_fail
+    /// let hashids = laravel_rust_hashids_core::Hashids::new(b"caf\xe9");
+    /// ```
     ///
     /// # Errors
     ///
@@ -89,7 +95,19 @@ impl Hashids {
     /// # Errors
     ///
     /// [`Error::Empty`] for no numbers, [`Error::Negative`] for a negative number, and [`Error::TooLong`]
-    /// when the hash would be longer than 4096 bytes.
+    /// when there are more than 2048 numbers or the hash would be longer than 4096 bytes.
+    ///
+    /// Only integers encode. PHP also takes digit strings, floats and booleans; here they don't compile:
+    ///
+    /// ```compile_fail
+    /// let hashids = laravel_rust_hashids_core::Hashids::default();
+    /// let _ = hashids.encode(&["123"]);
+    /// ```
+    ///
+    /// ```compile_fail
+    /// let hashids = laravel_rust_hashids_core::Hashids::default();
+    /// let _ = hashids.encode(&[1.5]);
+    /// ```
     pub fn encode<N: Number>(&self, numbers: &[N]) -> Result<String, Error> {
         self.encode_all(numbers)
     }
@@ -105,14 +123,17 @@ impl Hashids {
 
     /// Decodes a hash into its numbers. PHP: `decode($hash)`.
     ///
-    /// The hash must be exactly what this value produces: another salt, an edited character, or
-    /// whitespace around it is [`Error::InvalidHash`]. PHP trims whitespace first and returns `[]`.
+    /// The hash has to pass this value's checks: an edited character or whitespace around it is
+    /// [`Error::InvalidHash`]. PHP trims whitespace first and returns `[]`. A hash made with another
+    /// salt can pass the checks and decode to other numbers. Hashids doesn't authenticate a hash, so a
+    /// decoded id still needs authorization.
     ///
     /// # Errors
     ///
     /// [`Error::Empty`] for an empty hash, [`Error::TooLong`] above 4096 bytes,
-    /// [`Error::InvalidHash`] for a hash this value doesn't produce, and [`Error::OutOfRange`] for a
-    /// valid hash with a number above `u64::MAX`.
+    /// [`Error::InvalidHash`] for a hash that fails the checks, and [`Error::OutOfRange`] for a hash
+    /// that passes them with a number above `u64::MAX`, up to `u128::MAX`. Above that it's
+    /// [`Error::InvalidHash`].
     pub fn decode(&self, hash: &str) -> Result<Vec<u64>, Error> {
         self.decode_all(hash)?
             .into_iter()
@@ -124,8 +145,8 @@ impl Hashids {
     ///
     /// # Errors
     ///
-    /// What [`decode`](Self::decode) returns, then [`Error::CountMismatch`] when the hash holds zero or
-    /// several numbers, and [`Error::OutOfRange`] when the number doesn't fit `N`.
+    /// What [`decode`](Self::decode) returns, then [`Error::CountMismatch`] when the hash holds several
+    /// numbers, and [`Error::OutOfRange`] when the number doesn't fit `N`.
     pub fn decode_one<N: Number>(&self, hash: &str) -> Result<N, Error> {
         let numbers = self.decode_all(hash)?;
         let [number] = numbers[..] else {
@@ -154,6 +175,11 @@ impl Hashids {
         let bytes = hex.as_bytes();
         if !bytes.iter().all(u8::is_ascii_hexdigit) {
             return Err(Error::NotHex);
+        }
+        // One chunk makes one number, so more than half the cap in chunks can't fit. Say so before the
+        // chunks are collected.
+        if bytes.len().div_ceil(12) > MAX_HASH_BYTES / 2 {
+            return Err(Error::TooLong);
         }
         let mut numbers = Vec::with_capacity(bytes.len().div_ceil(12));
         for chunk in bytes.chunks(12) {
@@ -243,7 +269,9 @@ impl Hashids {
         if min_length > MAX_MIN_LENGTH {
             return Err(ConfigError::MinLengthTooLarge { min_length });
         }
-        let salt: Vec<u32> = salt.chars().map(u32::from).collect();
+        // A shuffle turns over the salt's code points at most `MAX_ALPHABET_LENGTH` times, so nothing
+        // reads past that many: the rest of a long salt isn't kept.
+        let salt: Vec<u32> = salt.chars().take(MAX_ALPHABET_LENGTH).map(u32::from).collect();
         Ok(Self::assemble(&salt, min_length, unique))
     }
 
@@ -333,6 +361,11 @@ impl Hashids {
     fn encode_all<T: Sealed>(&self, numbers: &[T]) -> Result<String, Error> {
         if numbers.is_empty() {
             return Err(Error::Empty);
+        }
+        // Every number adds at least one character and, except the last, a separator. Past half the
+        // cap in numbers no hash fits: say so before touching any.
+        if numbers.len() > MAX_HASH_BYTES / 2 {
+            return Err(Error::TooLong);
         }
         let mut numbers_hash = 0_u128;
         for (position, number) in numbers.iter().enumerate() {
@@ -859,5 +892,60 @@ mod internal_tests {
                 None => assert!(php == 0 || php == "0", "unhash({args:?})"),
             }
         }
+    }
+
+    /// A vector's length and capacity.
+    fn shape<T>(vector: &Vec<T>) -> (usize, usize) {
+        (vector.len(), vector.capacity())
+    }
+
+    #[test]
+    fn no_shuffle_cache_grows_with_decodes() {
+        // PHP remembers every shuffle salt an instance sees; the first character of each decoded
+        // hash picks one, so memory grows with distinct inputs. A `Hashids` has nothing to grow:
+        // the destructuring fails to compile when a field is added, and then this test decides
+        // with it whether that field may grow.
+        let hashids = Hashids::default();
+        let Hashids {
+            salt,
+            min_length: _,
+            chars,
+            seps,
+            guards,
+            ascii: _,
+            wide,
+        } = &hashids;
+        let before = [shape(salt), shape(chars), shape(seps), shape(guards), shape(wide)];
+        for number in 0..10_000_u64 {
+            let _ = hashids.decode(&format!("z{number}"));
+        }
+        for byte in b'!'..=b'~' {
+            let _ = hashids.decode(&(byte as char).to_string());
+        }
+        let _ = hashids.decode("o2fXhV");
+        let after = [shape(salt), shape(chars), shape(seps), shape(guards), shape(wide)];
+        assert_eq!(before, after);
+        assert_eq!(hashids.decode("o2fXhV").unwrap(), [1, 2, 3]);
+        assert_eq!(hashids.encode(&[1, 2, 3]).unwrap(), "o2fXhV");
+    }
+
+    #[test]
+    fn a_long_salt_keeps_only_its_first_256_code_points() {
+        // No shuffle reads further: it turns over the salt fewer than `MAX_ALPHABET_LENGTH` times.
+        let long = Hashids::new(&"x".repeat(8 * 1024 * 1024)).unwrap();
+        let kept = Hashids::new(&"x".repeat(MAX_ALPHABET_LENGTH)).unwrap();
+        let numbers = [u64::MAX, 1, 2];
+        assert_eq!(long.encode_one(1_u32).unwrap(), kept.encode_one(1_u32).unwrap());
+        assert_eq!(long.encode(&numbers).unwrap(), kept.encode(&numbers).unwrap());
+        let Hashids { salt, .. } = &long;
+        assert!(salt.capacity() <= MAX_ALPHABET_LENGTH);
+        // The code points it keeps do matter.
+        assert_ne!(
+            Hashids::new(&format!("y{}", "x".repeat(MAX_ALPHABET_LENGTH - 1)))
+                .unwrap()
+                .encode_one(1_u32)
+                .unwrap(),
+            kept.encode_one(1_u32).unwrap()
+        );
     }
 }

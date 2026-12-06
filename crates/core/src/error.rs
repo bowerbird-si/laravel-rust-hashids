@@ -11,6 +11,7 @@ use std::fmt;
 pub enum ConfigError {
     /// The alphabet has fewer than 16 unique characters. PHP: `The Hashids alphabet must contain at least
     /// 16 unique characters.`
+    #[non_exhaustive]
     AlphabetTooShort {
         /// How many unique characters the alphabet has.
         unique: usize,
@@ -18,12 +19,14 @@ pub enum ConfigError {
     /// The alphabet contains a space. PHP: `The Hashids alphabet can't contain spaces.`
     AlphabetSpace,
     /// The alphabet has more than 256 unique characters. PHP has no limit.
+    #[non_exhaustive]
     AlphabetTooLong {
         /// How many unique characters the alphabet has.
         unique: usize,
     },
     /// The alphabet contains whitespace or a control character other than a space. PHP accepts it, and
     /// can't decode a hash that ends with it.
+    #[non_exhaustive]
     AlphabetCharacter {
         /// The first such character.
         character: char,
@@ -31,6 +34,7 @@ pub enum ConfigError {
     /// The salt contains a line feed. PHP crashes on most of them and splits the rest wrongly.
     SaltLineFeed,
     /// The minimum hash length is above 1024. PHP has no limit.
+    #[non_exhaustive]
     MinLengthTooLarge {
         /// The minimum length that was asked for.
         min_length: usize,
@@ -98,11 +102,13 @@ pub enum Error {
     /// [`decode`](crate::Hashids::decode), or above `i64::MAX` for `decode_one::<i64>`. PHP returns a
     /// decimal string.
     OutOfRange,
-    /// [`decode_one`](crate::Hashids::decode_one) got a hash of zero or several numbers.
+    /// [`decode_one`](crate::Hashids::decode_one) got a hash of several numbers. A hash that decodes
+    /// always holds at least one, and an empty hash is [`Empty`](Self::Empty), so there are two or more.
+    #[non_exhaustive]
     CountMismatch {
         /// How many numbers were expected: one.
         expected: usize,
-        /// How many numbers the hash holds.
+        /// How many numbers the hash holds: two or more.
         found: usize,
     },
 }
