@@ -1,33 +1,95 @@
 # laravel-rust-hashids
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-hashids/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-hashids/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20328%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-hashids/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-hashids/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20328%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
 Rust port of [`vinkla/hashids`](https://github.com/vinkla/laravel-hashids): encode integers into short salted strings and decode them back, with named connections, a manager and facade functions for Laravel for Rust.
-
-It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
-that PHP itself generates.
+Use it to show `/invoices/q7Nj0mZnD0` instead of `/invoices/42`. Hashids is obfuscation, not encryption:
+a few hashes are enough to recover the alphabet, so authorize every decoded id as you would any other
+input. There are two crates. `laravel-rust-hashids-core` is the algorithm of PHP's
+[`hashids/hashids`](https://github.com/vinkla/hashids) 5.0.2, with no dependencies and no framework.
+`laravel-rust-hashids` is the Laravel for Rust bridge on top of it, and re-exports all of the core crate.
+Both give PHP's hashes, byte for byte, and are tested against fixtures that PHP itself generates.
 
 **Status:** in development, not released yet.
 
 ## Quick start
+
+Until the first release, add the crate from git:
 
 ```toml
 [dependencies]
 laravel-rust-hashids = { git = "https://github.com/bowerbird-si/laravel-rust-hashids" }
 ```
 
+Register the provider, add a connection, and call the facade functions:
+
 ```rust
 //! Quick start: the README shows this program, and CI builds and runs it.
 
-fn main() {
-    println!("laravel-rust-hashids {}", laravel_rust_hashids::version());
+use std::process::ExitCode;
+
+use laravel::Application;
+use laravel_rust_hashids::{self as hashids, HashidsConfig, HashidsServiceProvider, Options};
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    // Register the provider and add a connection in your application builder.
+    let app = Application::configure()
+        .with_providers(|providers| {
+            providers.add(HashidsServiceProvider::new());
+        })
+        .with_config(|config, _| {
+            config
+                .section_mut::<HashidsConfig>()
+                .connection("invoices", Options::new().salt("my salt").min_length(10));
+        })
+        .create();
+
+    // In a web application these calls run in a handler. `scope` stands in for one here.
+    match app.scope(hashes).await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn hashes() -> laravel::Result<()> {
+    // The default connection, `main`.
+    let hash = hashids::encode_one(42).await?;
+    println!("42 is {hash}");
+
+    // A hash from a URL is user input: a bad or foreign one is a 404.
+    match hashids::decode_one::<u64>(&hash).await {
+        Ok(number) => println!("{hash} is {number} again"),
+        Err(error) => println!("{hash}: {}", error.status()),
+    }
+    if let Err(error) = hashids::decode_one::<u64>("not a hash").await {
+        println!("an invalid hash gives {}", error.status());
+    }
+
+    // A named connection.
+    let invoices = hashids::connection("invoices").await?;
+    let hash = invoices.encode_one(42)?;
+    println!("with the `invoices` connection, 42 is {hash}");
+    Ok(())
 }
 ```
 
+With no `HASHIDS_*` variables set, it prints:
+
+```text
+42 is 9x
+9x is 42 again
+an invalid hash gives 404 Not Found
+with the `invoices` connection, 42 is q7Nj0mZnD0
+```
+
 The same program is [`crates/laravel-rust-hashids/examples/quickstart.rs`](crates/laravel-rust-hashids/examples/quickstart.rs);
-CI builds and runs it.
+CI builds and runs it. The [guide](docs/getting-started.md) shows the same calls in a route.
 
 ## PHP parity
 
@@ -36,7 +98,7 @@ Follows [vinkla/hashids](https://github.com/vinkla/laravel-hashids) 14.0.0 (comm
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 82 | 26 | 16 | 40 | 328 | 2026-12-05 |
+| full | 82 | 44 | 38 | 0 | 328 | 2026-12-05 |
 
 Fixtures are generated by PHP itself: PHP 8.4, graham-campbell/manager v5.3.0, hashids/hashids 5.0.2, laravel/framework v13.45.0, orchestra/testbench v11.3.1, vinkla/hashids 14.0.0.
 
@@ -47,6 +109,10 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
 
 Every deliberate difference is listed here, with its reason. Each one is a `diverged` row in
 [`parity.toml`](parity.toml), with a test.
+
+### The algorithm
+
+These apply to both crates.
 
 **Configuration**
 
@@ -79,11 +145,120 @@ Every deliberate difference is listed here, with its reason. Each one is a `dive
 - PHP's `multiByteSplit()` glues a line feed to the character before it. Here text is Unicode scalar
   values, which is also why a line feed in a salt is rejected.
 
-The Laravel adapter's differences are listed when it lands.
+### The Laravel bridge
+
+These apply to `laravel-rust-hashids` only.
+
+**Configuration**
+
+- The default configuration has one connection, `main`. PHP's file also ships an `alternative`
+  connection whose length is a placeholder string, so it throws a `TypeError` the first time it's used.
+- A connection's length is an integer from 0 to 1024, and any other value stops the application at
+  boot. PHP takes any integer, and keeps a numeric string until its first use throws: a length is
+  configuration, so a mistake should stop the application.
+- A connection is a salt, a length and an alphabet. There is no `driver` key, because it only selects
+  an `extend()` resolver, which doesn't exist here.
+- Nothing is merged at boot. The `HashidsConfig` section, with its defaults, is the configuration; PHP
+  merges its `config/hashids.php` into the application's.
+- Nothing is published with `vendor:publish`: there is no config file to copy. The configuration is the
+  `HashidsConfig` section and four environment variables.
+
+**Manager**
+
+- `connection("")` is the default connection, as in PHP. `connection("0")` is the connection named
+  `0`; PHP reads `'0'` as no name too, which makes a connection with that name unreachable.
+- There is no `reconnect()` or `disconnect()`. The manager builds every connection when it's made and
+  never changes, so there is nothing to rebuild or forget. New settings need a new manager.
+- There is no `setDefaultConnection()`. The default is fixed when the manager is built, and
+  `connection(name)` picks another one. Changing it at runtime would make each request depend on the
+  requests before it.
+- There is no `extend()`. Every connection is a `Hashids` built from its settings: a closure isn't
+  configuration, and there is no second implementation to plug in.
+- `connection_names()` lists every configured connection. PHP's `getConnections()` lists the
+  instances built so far, which is none before the first use; here every connection is built at boot.
+- `HashidsConfig::connection_options(name)` returns a connection's settings by its literal name, or
+  `None`. PHP's `getConnectionConfig()` reads the name with dot notation, so `main.salt` reaches inside
+  a connection or throws. A connection name is a key, not a path.
+- There is no `getFactory()`. `Options::build` is the factory, and it has no state to hand out.
+- `Options::build` always returns a `Hashids`. PHP's factory asks the container for the class, so
+  another one can be bound in its place; with one implementation there is nothing to swap.
+- PHP's protected `getNamedConfig()` and `getConfigName()` have no equivalent. One section holds the
+  connections and its type, `HashidsConfig`, is its key. `HashidsManager::new` checks that the default
+  connection exists, and `connection()` reports a missing one.
+
+**Service provider**
+
+- The provider's `boot` builds every connection. A connection with invalid settings, or a default
+  connection that isn't configured, stops the application before it serves a request. PHP throws on
+  the first use of that connection instead.
+- There is no `hashids.factory` binding. The provider registers the manager and the default
+  connection; `Options::build` has no state, so it needs no registration.
+- The provider isn't deferred, and has no `provides()`. Laravel for Rust has no deferred providers,
+  and a singleton is built the first time it's resolved anyway.
+- The application adds `HashidsServiceProvider` itself. Rust has no package discovery like Composer's
+  `extra.laravel`.
+
+**Facade**
+
+- The facade functions encode, decode and pick a connection. PHP's facade also forwards the manager's
+  own methods (`getDefaultConnection`, `setDefaultConnection`, `getConnections`, `reconnect`,
+  `getFactory`); the ones that exist here are on the manager, which a handler takes with
+  `Inject<HashidsManager>`.
+- There is no global `Hashids` alias: Rust has none. `use laravel_rust_hashids as hashids;` gives
+  `hashids::encode_one(1)`, the same shortcut.
 
 ## Installation and configuration
 
-See the [guide](docs/index.md).
+Add the crate as in the [quick start](#quick-start). Laravel for Rust has no package discovery, so
+register the provider in your application builder:
+
+```rust
+use laravel::Application;
+use laravel_rust_hashids::{HashidsConfig, HashidsServiceProvider, Options};
+
+let builder = Application::configure()
+    .with_providers(|providers| {
+        providers.add(HashidsServiceProvider::new());
+    })
+    .with_config(|config, _| {
+        config
+            .section_mut::<HashidsConfig>()
+            .connection("invoices", Options::new().salt("my salt").min_length(10));
+    });
+```
+
+The provider registers two singletons: `HashidsManager`, every connection, and `Hashids`, the default
+connection. A handler takes them with `Inject<HashidsManager>` and `Inject<Hashids>`.
+
+The configuration is the `HashidsConfig` section, PHP's `config/hashids.php`. It has a `default`
+connection name and `connections`, a map from a name to `Options`. Out of the box there is one
+connection, `main`, with no salt, no minimum length and the default alphabet. Change the section in
+`with_config`; those changes run after the environment is read, so they win over it.
+
+The environment sets the default connection and the `main` connection:
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `HASHIDS_CONNECTION` | `main` | The default connection's name. It must name a configured connection. |
+| `HASHIDS_SALT` | none | The salt of `main`. |
+| `HASHIDS_LENGTH` | `0` | The minimum hash length of `main`, from 0 to 1024. |
+| `HASHIDS_ALPHABET` | the default alphabet | The alphabet of `main`: 16 to 256 unique characters, no whitespace or control characters. |
+
+Set a salt: without one, anyone can decode every id. The environment strips one matching pair of
+quotes around a value, and reads `null`, `(null)`, `empty` and `(empty)`, in any letter case, as not
+set. A salt that starts and ends with the same quote, or that is one of those words, belongs in the
+configuration.
+
+These stop the application at boot, before it serves a request:
+
+- a variable that doesn't parse, such as `HASHIDS_LENGTH=ten`; the error names the variable;
+- a connection with invalid settings: a salt with a line feed, a length above 1024, or an alphabet
+  with fewer than 16 or more than 256 unique characters, or with whitespace or a control character;
+- a default connection that isn't configured;
+- a connection with an empty name.
+
+The [guide](docs/index.md) covers routes, named connections and errors, and
+[Migrating from PHP](docs/migrating-from-php.md) lists each PHP call with its Rust equivalent.
 
 ## Compatibility
 
@@ -91,11 +266,11 @@ See the [guide](docs/index.md).
 | Crate | Framework | MSRV |
 | --- | --- | --- |
 | `laravel-rust-hashids-core` | none | 1.99 |
-| `laravel-rust-hashids` | none | 1.99 |
+| `laravel-rust-hashids` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-37 tests · 328 PHP fixtures (counted by `kit readme`)
+70 tests · 328 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing
