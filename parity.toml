@@ -36,7 +36,7 @@ count = 328
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-05
 
 # One row per upstream ability. Each row's comment says what the fixtures and tests must show.
@@ -510,252 +510,492 @@ tests = [
 [[ability]]
 id = "laravel-hashids.config.default"
 upstream = "`'default' => 'main'` in `config/hashids.php`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::config",
+  "conformance/fixtures/cases/config.json#shipped",
+  "conformance/fixtures/cases/config.json#app-default-only",
+]
 
 # Keys and values on a fresh app; a connection added by the app.
 [[ability]]
 id = "laravel-hashids.config.connections"
 upstream = "`'connections' => ['main' => […]]`: the named connection map"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::config",
+  "crates/laravel-rust-hashids/src/tests.rs::a_connection_is_added_or_replaced",
+  "conformance/fixtures/cases/config.json#connection-keys",
+  "conformance/fixtures/cases/config.json#app-extra-connection",
+  "conformance/fixtures/cases/config.json#app-connections-replace",
+]
 
 # Values; resolving it throws `TypeError`.
 [[ability]]
 id = "laravel-hashids.config.connections.alternative"
 upstream = "The shipped `'alternative' => ['salt' => 'your-salt-string', 'length' => 'your-length-integer']`"
-status = "planned"
+status = "diverged"
+reason = "The shipped config has an `alternative` connection whose length is the placeholder `'your-length-integer'`: `connection('alternative')` throws `TypeError` the first time it's used. The default config has one connection, `main`."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_shipped_config_has_one_connection",
+  "conformance/fixtures/cases/config.json#alternative-values",
+  "conformance/fixtures/cases/config.json#length-placeholder",
+  "conformance/fixtures/cases/config.json#length-placeholder-as-default",
+]
 
 # Missing key, empty, a salt.
 [[ability]]
 id = "laravel-hashids.config.connection.salt"
 upstream = "`'salt' => ''`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::config",
+  "crates/laravel-rust-hashids/src/tests.rs::the_environment_configures_the_default_and_main",
+  "conformance/fixtures/cases/config.json#main-values",
+  "conformance/fixtures/cases/config.json#app-connection-salt",
+  "conformance/fixtures/cases/config.json#app-both-connections",
+  "conformance/fixtures/cases/config.json#salt-null",
+]
 
 # Missing key, `0`, `8`, `'42'`, `'your-length-integer'`.
 [[ability]]
 id = "laravel-hashids.config.connection.length"
 upstream = "`'length' => 0`"
-status = "planned"
+status = "diverged"
 core = true
+reason = "A connection's `length` takes any integer: a negative one pads nothing, and a large one pads every hash to that length. A numeric string sits in the config until its first use throws `TypeError`. The length is an integer from 0 to 1024. Anything else stops the application at boot, and a non-integer can't be configured."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_length_is_bounded_and_never_negative",
+  "conformance/fixtures/cases/config.json#length-numeric-string",
+  "conformance/fixtures/cases/config.json#length-negative",
+]
 
 # Missing key, a custom alphabet, `''`, the commented line's value.
 [[ability]]
 id = "laravel-hashids.config.connection.alphabet"
 upstream = "`'alphabet'` is commented out; the factory supplies the default"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::config",
+  "conformance/fixtures/cases/config.json#alphabet-custom",
+  "conformance/fixtures/cases/config.json#alphabet-empty-string",
+  "conformance/fixtures/cases/config.json#alphabet-with-space",
+]
 
 # A config with `driver` after `extend()`.
 [[ability]]
 id = "laravel-hashids.config.connection.driver"
 upstream = "`Arr::get($config, 'driver')` selects an extension resolver in `makeConnection()`"
-status = "planned"
+status = "diverged"
+reason = "A `driver` key in a connection's config selects a custom implementation registered with `extend()`. A connection is its salt, length and alphabet. There is no driver key."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::a_connection_has_three_settings_and_nothing_else",
+  "conformance/fixtures/cases/config.json#driver-key-in-config",
+]
 
 # App config with only `default`; with its own `connections`; with `connections.main.salt`.
 [[ability]]
 id = "laravel-hashids.config.merge"
 upstream = "`mergeConfigFrom($source, 'hashids')` merges top-level keys with the app's config"
-status = "planned"
+status = "diverged"
+reason = "At boot the provider merges its `config/hashids.php` into the application's config: keys the application set win, and its `connections` replace the package's. There is no file to merge. The application changes the `HashidsConfig` section in its builder, and that section is the configuration."
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::config",
+  "conformance/fixtures/cases/config.json#app-connections-replace",
+  "conformance/fixtures/cases/config.json#app-connection-salt",
+  "conformance/fixtures/cases/config.json#app-default-only",
+]
 
 # `vendor:publish` writes a file equal to the package's.
 [[ability]]
 id = "laravel-hashids.config.publish"
 upstream = "`$this->publishes([$source => config_path('hashids.php')])`"
-status = "planned"
+status = "diverged"
+reason = "`vendor:publish` copies `config/hashids.php` into the application. Nothing is published. The configuration is the `HashidsConfig` section and four environment variables."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_environment_configures_the_default_and_main",
+  "conformance/fixtures/cases/provider.json#publish-paths",
+]
 
 # A full config, each missing key, extra keys (`name`), empty `alphabet`; hash of each client.
 [[ability]]
 id = "laravel-hashids.factory.make"
 upstream = "`HashidsFactory::make(array $config): Hashids`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::factory",
+  "conformance/fixtures/cases/factory.json#make-full",
+  "conformance/fixtures/cases/factory.json#make-empty",
+  "conformance/fixtures/cases/factory.json#make-extra-keys",
+  "conformance/fixtures/cases/factory.json#make-alphabet-empty",
+]
 
 # Effective config array for missing keys.
 [[ability]]
 id = "laravel-hashids.factory.get-config"
 upstream = "Protected `getConfig(array $config): array` with `Arr::get` defaults"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::factory",
+  "conformance/fixtures/cases/factory.json#make-missing-salt",
+  "conformance/fixtures/cases/factory.json#make-missing-length",
+  "conformance/fixtures/cases/factory.json#make-missing-alphabet",
+]
 
 # Client class and hash; a subclass overriding the hook.
 [[ability]]
 id = "laravel-hashids.factory.get-client"
 upstream = "Protected `getClient(array $config): Hashids` calls `new Hashids($salt, $length, $alphabet)`"
-status = "planned"
+status = "diverged"
+reason = "`getClient()` asks the container for an instance of `Hashids`, so another class can be bound in its place. The factory is a singleton with a class alias. `Options::build` always returns a `Hashids`."
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::factory",
+  "conformance/fixtures/cases/factory.json#same-factory",
+  "conformance/fixtures/cases/factory.json#make-full",
+]
 
 # Instance class and interface.
 [[ability]]
 id = "laravel-hashids.manager.construct"
 upstream = "`new HashidsManager(Repository $config, HashidsFactory $factory)` (inherited constructor); `ManagerInterface`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_manager_builds_every_connection_and_checks_the_default",
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#connection-named",
+]
 
 # `main`, `alternative`, `null`, same instance twice; unknown name throws `InvalidArgumentException`.
 [[ability]]
 id = "laravel-hashids.manager.connection"
 upstream = "`connection(?string $name = null)`: built once per name, then cached"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "crates/laravel-rust-hashids/src/tests.rs::a_name_always_gives_the_same_connection",
+  "conformance/fixtures/cases/manager.json#connection-default",
+  "conformance/fixtures/cases/manager.json#connection-named",
+  "conformance/fixtures/cases/manager.json#connection-cached",
+  "conformance/fixtures/cases/manager.json#connection-unknown",
+  "conformance/fixtures/cases/manager.json#call-connection",
+]
 
 # `''`, `'0'` with and without a `'0'` connection.
 [[ability]]
 id = "laravel-hashids.manager.connection.falsy-name"
 upstream = "`$name ?: $this->getDefaultConnection()`: `''` and `'0'` also mean the default"
-status = "planned"
+status = "diverged"
+reason = "`connection('')` and `connection('0')` both give the default connection, because the manager checks the name with PHP's falsy cast. An empty name is the default connection. `'0'` is a connection's name."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::an_empty_name_is_the_default_and_zero_is_a_name",
+  "conformance/fixtures/cases/manager.json#connection-zero-name",
+  "conformance/fixtures/cases/manager.json#connection-zero-name-configured",
+  "conformance/fixtures/cases/manager.json#connection-empty-name",
+]
 
 # A new, equal instance; `getConnections()` before and after.
 [[ability]]
 id = "laravel-hashids.manager.reconnect"
 upstream = "`reconnect(?string $name = null)`: disconnect, then connect"
-status = "planned"
+status = "diverged"
+reason = "`reconnect($name)` forgets a connection's instance, so the next call builds a new one from the config as it is then. The manager is immutable and builds every connection when it's made. Changed settings give a new manager."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::changed_settings_give_a_new_manager",
+  "conformance/fixtures/cases/manager.json#reconnect",
+]
 
 # Removed from `getConnections()`.
 [[ability]]
 id = "laravel-hashids.manager.disconnect"
 upstream = "`disconnect(?string $name = null)`"
-status = "planned"
+status = "diverged"
+reason = "`disconnect($name)` forgets a connection's instance, and `disconnect()` forgets them all. The manager is immutable: it keeps its connections for as long as it lives."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::changed_settings_give_a_new_manager",
+  "conformance/fixtures/cases/manager.json#disconnect",
+  "conformance/fixtures/cases/manager.json#disconnect-unknown-name",
+]
 
 # Configured name, unknown name, `''`, `'0'`, literal dotted name.
 [[ability]]
 id = "laravel-hashids.manager.connection-config"
 upstream = "`getConnectionConfig(?string $name = null)` returns the config with `name`; `InvalidArgumentException` \"Connection [x] not configured.\""
-status = "planned"
+status = "diverged"
+reason = "`getConnectionConfig($name)` returns a connection's config array with its `name`, reading the name with dot notation: `main.salt` reaches a nested value or throws `TypeError`. `HashidsConfig::connection_options(name)` returns a connection's settings by its literal name, or `None`."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::a_connections_settings_are_read_by_its_literal_name",
+  "conformance/fixtures/cases/manager.json#connection-config",
+  "conformance/fixtures/cases/manager.json#connection-config-dotted",
+  "conformance/fixtures/cases/manager.json#connection-config-unknown",
+]
 
 # Missing config, literal `a.b`, nested `connections.main.salt`, non-array truthy value.
 [[ability]]
 id = "laravel-hashids.manager.named-config"
 upstream = "Protected `getNamedConfig($type, $desc, $name)`: `Arr::get($data, $name)` with dot notation"
-status = "planned"
+status = "diverged"
+reason = "Laravel Manager's protected `getNamedConfig()` looks a connection up in any config key and builds the `Connection [x] not configured.` message. `HashidsManager::new` checks that the default connection exists, and `connection()` reports a missing one."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::a_missing_default_stops_the_manager",
+  "conformance/fixtures/cases/manager.json#named-config-missing",
+]
 
 # Extension by name wins over `driver`.
 [[ability]]
 id = "laravel-hashids.manager.make-connection"
 upstream = "Protected `makeConnection(string $name)`: extension by name, then by `driver`, then `createConnection()`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#make-connection",
+  "conformance/fixtures/cases/manager.json#make-connection-unknown",
+]
 
 # Default; after `setDefaultConnection()`.
 [[ability]]
 id = "laravel-hashids.manager.default-get"
 upstream = "`getDefaultConnection(): string` reads `hashids.default`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_manager_forwards_to_the_default_connection",
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#default-get",
+]
 
 # `__call` uses the new default afterwards.
 [[ability]]
 id = "laravel-hashids.manager.default-set"
 upstream = "`setDefaultConnection(string $name)` writes `hashids.default`"
-status = "planned"
+status = "diverged"
+reason = "`setDefaultConnection($name)` writes `hashids.default` in the running application, and the next call uses the new default. The default is fixed when the manager is built. `connection(name)` picks another connection."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::changed_settings_give_a_new_manager",
+  "conformance/fixtures/cases/manager.json#default-set",
+]
 
 # Custom connection by name and by `driver`; `$this` inside the closure.
 [[ability]]
 id = "laravel-hashids.manager.extend"
 upstream = "`extend(string $name, callable $resolver)`; a closure is bound to the manager"
-status = "planned"
+status = "diverged"
+reason = "`extend($name, Closure)` registers a resolver that builds connections for a driver or a name. Every connection is a `Hashids` built from its settings."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_manager_builds_every_connection_and_checks_the_default",
+  "conformance/fixtures/cases/manager.json#extend-by-name",
+  "conformance/fixtures/cases/manager.json#extend-by-driver",
+]
 
 # Empty at start; keys after use; after `disconnect()`.
 [[ability]]
 id = "laravel-hashids.manager.connections"
 upstream = "`getConnections(): array` of instances built so far (empty before the first `connection()`)"
-status = "planned"
+status = "diverged"
+reason = "`getConnections()` lists the connections built so far, which is none before the first use. `connection_names()` lists every configured connection."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::every_configured_connection_is_listed",
+  "conformance/fixtures/cases/manager.json#connections-empty-at-start",
+]
 
 # The repository returns `hashids.default`.
 [[ability]]
 id = "laravel-hashids.manager.config"
 upstream = "`getConfig(): Repository`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#config",
+]
 
 # Same instance as the container's `hashids.factory`.
 [[ability]]
 id = "laravel-hashids.manager.factory"
 upstream = "`getFactory(): HashidsFactory`"
-status = "planned"
+status = "diverged"
+reason = "`getFactory()` returns the container's `HashidsFactory`. `Options::build` is the factory. There is nothing to get."
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#factory",
+]
 
 # `encode`, `decode`, `encodeHex`, `decodeHex` through the manager.
 [[ability]]
 id = "laravel-hashids.manager.call"
 upstream = "`__call($method, $parameters)` forwards to the default connection"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_manager_forwards_to_the_default_connection",
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#call-encode",
+  "conformance/fixtures/cases/manager.json#call-decode",
+  "conformance/fixtures/cases/manager.json#call-encode-hex",
+]
 
 # The factory receives the config including `name`.
 [[ability]]
 id = "laravel-hashids.manager.create-connection"
 upstream = "Protected `createConnection(array $config)` calls `$this->factory->make($config)`"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-hashids/tests/conformance.rs::manager",
+  "conformance/fixtures/cases/manager.json#create-connection",
+]
 
 # Value.
 [[ability]]
 id = "laravel-hashids.manager.config-name"
 upstream = "Protected `getConfigName(): string` is `'hashids'`"
-status = "planned"
+status = "diverged"
+reason = "Laravel Manager's protected `getConfigName()` returns `hashids`, the key its connections are read from. The section type `HashidsConfig` is the key."
+tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_shipped_config_has_one_connection",
+  "conformance/fixtures/cases/manager.json#config-name",
+]
 
 # The three container entries after boot.
 [[ability]]
 id = "laravel-hashids.provider.register"
 upstream = "`HashidsServiceProvider::register()` calls `registerFactory()`, `registerManager()`, `registerBindings()`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
+  "crates/laravel-rust-hashids/tests/conformance.rs::provider",
+  "conformance/fixtures/cases/provider.json#register-binds-three",
+]
 
 # `hashids` config present after boot; publishing tag registered.
 [[ability]]
 id = "laravel-hashids.provider.boot"
 upstream = "`boot()` calls `setupConfig()`"
-status = "planned"
+status = "diverged"
+reason = "`boot()` merges the package's config file. Connections are built on first use, so a bad one throws then. `boot` builds every connection: a bad one, or a default that isn't configured, stops the application before it serves a request."
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::boot_refuses_an_invalid_connection",
+  "crates/laravel-rust-hashids/tests/application.rs::boot_refuses_a_default_connection_that_isnt_configured",
+  "conformance/fixtures/cases/provider.json#boot-sets-config",
+]
 
 # Same instance twice; both names resolve to it.
 [[ability]]
 id = "laravel-hashids.provider.factory"
 upstream = "`registerFactory()`: singleton `hashids.factory`, alias `HashidsFactory::class`"
-status = "planned"
+status = "diverged"
+reason = "`register()` binds a singleton `hashids.factory` with its class alias. The provider registers the manager and the default connection. `Options::build` needs no registration."
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
+  "conformance/fixtures/cases/provider.json#factory-singleton",
+]
 
 # Same instance twice; both names resolve to it.
 [[ability]]
 id = "laravel-hashids.provider.manager"
 upstream = "`registerManager()`: singleton `hashids`, alias `HashidsManager::class`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
+  "crates/laravel-rust-hashids/tests/conformance.rs::provider",
+  "conformance/fixtures/cases/provider.json#resolve-manager",
+  "conformance/fixtures/cases/provider.json#manager-is-singleton",
+  "conformance/fixtures/cases/provider.json#manager-alias",
+]
 
 # Resolves the default connection; a new instance after `reconnect()`; follows a changed default.
 [[ability]]
 id = "laravel-hashids.provider.connection"
 upstream = "`registerBindings()`: binding `hashids.connection` (not a singleton), alias `Hashids\\Hashids::class`; resolves `connection()`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::handlers_inject_the_manager_and_the_default_connection",
+  "crates/laravel-rust-hashids/tests/conformance.rs::provider",
+  "conformance/fixtures/cases/provider.json#resolve-connection",
+  "conformance/fixtures/cases/provider.json#connection-alias",
+  "conformance/fixtures/cases/provider.json#connection-is-the-managers",
+]
 
 # Value.
 [[ability]]
 id = "laravel-hashids.provider.provides"
 upstream = "`provides()` lists `hashids`, `hashids.factory`, `hashids.connection`"
-status = "planned"
+status = "diverged"
+reason = "The provider is deferred: `provides()` lists `hashids`, `hashids.factory` and `hashids.connection`. The provider isn't deferred. Its two singletons are built the first time they're resolved."
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
+  "conformance/fixtures/cases/provider.json#provides",
+]
 
 # The provider is registered on package discovery.
 [[ability]]
 id = "laravel-hashids.provider.discovery"
 upstream = "Composer `extra.laravel.providers` lists the provider"
-status = "planned"
+status = "diverged"
+reason = "Composer's `extra.laravel` names the provider for auto-discovery, and the `Hashids` alias for the facade. The application adds `HashidsServiceProvider` itself, and imports the crate's functions."
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
+  "conformance/fixtures/cases/provider.json#composer-extra",
+]
 
 # Each call through the facade; root class is `HashidsManager`.
 [[ability]]
 id = "laravel-hashids.facade"
 upstream = "`Facades\\Hashids` (`getFacadeAccessor()` is `'hashids'`): `encode`, `decode`, `encodeHex`, `decodeHex`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_facade_encodes_and_decodes_in_a_route",
+  "crates/laravel-rust-hashids/tests/application.rs::a_bad_hash_in_a_route_is_a_404",
+  "crates/laravel-rust-hashids/tests/conformance.rs::facade",
+  "conformance/fixtures/cases/facade.json#encode",
+  "conformance/fixtures/cases/facade.json#decode",
+  "conformance/fixtures/cases/facade.json#encode-hex",
+  "conformance/fixtures/cases/facade.json#decode-hex",
+  "conformance/fixtures/cases/facade.json#root-is-manager",
+]
 
 # No argument (default), named, unknown name.
 [[ability]]
 id = "laravel-hashids.facade.connection"
 upstream = "`Hashids::connection(string|null $name = null)`"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_facade_encodes_hex_and_resolves_connections",
+  "crates/laravel-rust-hashids/tests/conformance.rs::facade",
+  "conformance/fixtures/cases/facade.json#facade-connection-default",
+  "conformance/fixtures/cases/facade.json#facade-connection-named",
+  "conformance/fixtures/cases/facade.json#facade-connection-unknown",
+]
 
 # Each call through the facade.
 [[ability]]
 id = "laravel-hashids.facade.manager-methods"
 upstream = "Other public manager methods through the facade: `getDefaultConnection()`, `setDefaultConnection()`, `getConnections()`, `reconnect()`, …"
-status = "planned"
+status = "diverged"
+reason = "The facade forwards every public method of the manager: `getDefaultConnection`, `setDefaultConnection`, `getConnections`, `reconnect` and `getFactory`. The facade functions encode, decode and pick a connection. The manager's own methods are reached with `Inject<HashidsManager>`."
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::handlers_inject_the_manager_and_the_default_connection",
+  "conformance/fixtures/cases/facade.json#get-default-connection",
+  "conformance/fixtures/cases/facade.json#get-connections",
+  "conformance/fixtures/cases/facade.json#facade-reconnect",
+  "conformance/fixtures/cases/facade.json#get-factory",
+]
 
 # The alias resolves to the facade.
 [[ability]]
 id = "laravel-hashids.facade.alias"
 upstream = "Composer `extra.laravel.aliases`: `Hashids`"
-status = "planned"
+status = "diverged"
+reason = "The root alias `Hashids` calls the facade: `Hashids::encode(1)`. `use laravel_rust_hashids as hashids;` gives `hashids::encode_one(1)`."
+tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_facade_encodes_and_decodes_in_a_route",
+  "conformance/fixtures/cases/facade.json#alias",
+]
