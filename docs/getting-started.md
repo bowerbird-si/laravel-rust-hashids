@@ -51,8 +51,9 @@ The environment strips one matching pair of quotes around a value, and reads `nu
 quote, or that is one of those words, belongs in the configuration ([below](#a-named-connection)).
 
 Hashids is obfuscation, not encryption. A few hashes are enough to recover the alphabet, and a hash
-made with another salt can decode to another number instead of failing. Authorize a decoded id as you
-would any other input.
+made with another salt can pass the checks and decode to another number instead of failing: PHP behaves
+the same. Hashids gives no integrity or authenticity, so authorize a decoded id as you would any other
+input. A decode's running time varies with the salt too, and changing a salt doesn't revoke old links.
 
 ## A first route
 
@@ -95,6 +96,9 @@ To build a link, encode the id:
 ```rust
 let url = format!("/users/{}", hashids::encode_one(id).await?);
 ```
+
+The default alphabet is safe in a URL. A custom alphabet should keep to letters, digits, `-` and `_`:
+a `/`, `?`, `#` or `%` in it ends up in a hash, where it changes the URL.
 
 The `hashids::` functions are the facade, PHP's `Hashids::`. They are `async`, and they need the
 application's scope: a handler, a command, a queued job, or `Application::scope`. Without
@@ -187,11 +191,13 @@ The facade functions return `laravel::Result`, so `?` turns an error into a resp
 
 | Call | Fails when | Response |
 | --- | --- | --- |
-| `decode`, `decode_one`, `decode_hex` | the hash is empty, edited, made with another salt, holds the wrong count of numbers, or a number out of range | `404 Not Found`, with no message |
+| `decode`, `decode_one`, `decode_hex` | the hash fails the connection's checks: it's empty, edited, too long, holds several numbers for `decode_one`, or a number out of range | `404 Not Found`, with no message |
 | `encode`, `encode_one`, `encode_hex` | there are no numbers, a number is negative, the hex isn't hex, or the hash would be longer than 4096 bytes | `500` |
 | `connection(name)` | no connection has that name | `500` |
 
-A hash in a URL is user input, so a bad one is a missing page. A number that can't be encoded is a bug.
+A hash in a URL is user input, so one that fails the checks is a missing page. A number that can't be
+encoded is a bug. The `404` isn't a tamper check: a hash from another salt or connection can pass the
+checks and give another id.
 
 `Inject<Hashids>` and the manager return the typed errors of the core crate instead: `Error` (`Empty`,
 `Negative`, `NotHex`, `TooLong`, `InvalidHash`, `OutOfRange`, `CountMismatch`) and `ManagerError`

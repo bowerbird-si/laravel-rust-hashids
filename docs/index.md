@@ -6,7 +6,8 @@ Use it to show `/invoices/q7Nj0mZnD0` instead of `/invoices/42`. The hashes are 
 [`hashids/hashids`](https://github.com/vinkla/hashids) 5.0.2, byte for byte, so hashes made by a PHP
 application decode here.
 
-Hashids is obfuscation, not encryption. A few hashes are enough to recover the alphabet, so authorize
+Hashids is obfuscation, not encryption. A few hashes are enough to recover the alphabet, and a hash
+check isn't authentication: a hash made with another salt can pass it and decode to another id. Authorize
 every decoded id as you would any other input.
 
 There are two crates:
