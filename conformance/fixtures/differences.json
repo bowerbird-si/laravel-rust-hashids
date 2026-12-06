@@ -163,24 +163,31 @@
             "reason": "Untrusted input must not grow memory."
         },
         {
-            "ability": "laravel-hashids.manager.make-connection",
+            "ability": "hashids.max-hash-bytes",
             "ports": [
-                "rust",
-                "go"
+                "rust"
             ],
-            "php": "makeConnection($name) asks the extensions by name, then by driver, then the factory.",
-            "port": "Every connection is built from its config at boot.",
-            "reason": "See laravel-hashids.manager.extend."
+            "php": "PHP puts no limit on a hash's length: encode() returns every number's digits and pads to any minimum, and decode() reads a hash of any length.",
+            "port": "A hash is at most 4096 bytes, on encode and on decode. More than 2048 numbers, or a hash above that size, is a TooLong error, refused before anything is allocated for it.",
+            "reason": "Decode takes input from URLs: its work must be bounded whatever the input's length."
         },
         {
-            "ability": "laravel-hashids.manager.config",
+            "ability": "hashids.decode.hex.big-typeerror",
             "ports": [
-                "rust",
-                "go"
+                "rust"
             ],
-            "php": "getConfig() returns the config repository.",
-            "port": "Read the `hashids` config section with the framework's config().",
-            "reason": "The manager doesn't keep a second handle to the configuration."
+            "php": "decodeHex(encode(u64::MAX)) throws TypeError: encode() writes no marker, so the number reaches dechex() as a string.",
+            "port": "The hash is invalid, and nothing throws.",
+            "reason": "A type error from a hash is a crash; the hash simply isn't one encodeHex() made."
+        },
+        {
+            "ability": "hashids.multi-byte-split",
+            "ports": [
+                "rust"
+            ],
+            "php": "multiByteSplit() splits with a regular expression whose `.` doesn't match a line feed, so a line feed stays attached to the character before it.",
+            "port": "Text is Unicode scalar values, one character each: there is no split to get wrong, and a line feed in a salt is rejected.",
+            "reason": "A split that depends on a regular expression's gaps has no equivalent worth keeping."
         },
         {
             "ability": "laravel-hashids.config.connections.alternative",
@@ -232,7 +239,7 @@
             "ports": [
                 "rust"
             ],
-            "php": "`getClient()` asks the container for an instance of `Hashids`, so another class can be bound in its place. The factory is a singleton with a class alias.",
+            "php": "`getClient()` builds the client itself: `new Hashids($salt, $length, $alphabet)`. The factory is a singleton with a class alias.",
             "port": "`Options::build` always returns a `Hashids`.",
             "reason": "There is one implementation, so there is nothing to swap and no factory object to share."
         },
@@ -250,7 +257,7 @@
             "ports": [
                 "rust"
             ],
-            "php": "`reconnect($name)` forgets a connection's instance, so the next call builds a new one from the config as it is then.",
+            "php": "`reconnect($name)` drops a connection's instance and returns a new one, built from the config as it is then.",
             "port": "The manager is immutable and builds every connection when it's made. Changed settings give a new manager.",
             "reason": "Nothing is built lazily, so there is nothing to rebuild."
         },
@@ -259,7 +266,7 @@
             "ports": [
                 "rust"
             ],
-            "php": "`disconnect($name)` forgets a connection's instance, and `disconnect()` forgets them all.",
+            "php": "`disconnect($name)` forgets a connection's instance. `disconnect()` forgets the default connection's, and no other.",
             "port": "The manager is immutable: it keeps its connections for as long as it lives.",
             "reason": "Nothing is built lazily, so there is nothing to forget."
         },
@@ -329,11 +336,12 @@
         {
             "ability": "laravel-hashids.provider.boot",
             "ports": [
-                "rust"
+                "rust",
+                "go"
             ],
-            "php": "`boot()` merges the package's config file. Connections are built on first use, so a bad one throws then.",
-            "port": "`boot` builds every connection: a bad one, or a default that isn't configured, stops the application before it serves a request.",
-            "reason": "A configuration mistake should stop the application, not the first request that meets it."
+            "php": "`boot()` calls `setupConfig()`: it publishes `config/hashids.php` and merges it into the `hashids` config. Connections are built on first use, so a bad one throws then.",
+            "port": "Rust: `boot` builds every connection, so a bad one, or a default that isn't configured, stops the application before it serves a request. Go: there is no boot step. Register reads the environment, runs the functions given to laravelhashids.New and builds the manager.",
+            "reason": "There are no config files to publish or merge, and a configuration mistake should stop the application, not the first request that meets it."
         },
         {
             "ability": "laravel-hashids.provider.factory",
@@ -349,9 +357,9 @@
             "ports": [
                 "rust"
             ],
-            "php": "The provider is deferred: `provides()` lists `hashids`, `hashids.factory` and `hashids.connection`.",
-            "port": "The provider isn't deferred. Its two singletons are built the first time they're resolved.",
-            "reason": "Laravel for Rust has no deferred providers, and a singleton is lazy on its own."
+            "php": "The provider declares `provides()`, which lists `hashids`, `hashids.factory` and `hashids.connection`. It isn't a deferred provider: it doesn't implement `DeferrableProvider`.",
+            "port": "There is no `provides()`, and the provider isn't deferred either: its two singletons are built the first time they're resolved.",
+            "reason": "Laravel for Rust has no deferred providers, and a list of its bindings has no use."
         },
         {
             "ability": "laravel-hashids.provider.discovery",
@@ -379,6 +387,35 @@
             "php": "The root alias `Hashids` calls the facade: `Hashids::encode(1)`.",
             "port": "`use laravel_rust_hashids as hashids;` gives `hashids::encode_one(1)`.",
             "reason": "Rust has no global alias. A module import is the same shortcut."
+        },
+        {
+            "ability": "laravel-hashids.manager.make-connection",
+            "ports": [
+                "rust",
+                "go"
+            ],
+            "php": "makeConnection($name) asks the extensions by name, then by driver, then the factory.",
+            "port": "Every connection is built from its config at boot.",
+            "reason": "See laravel-hashids.manager.extend."
+        },
+        {
+            "ability": "laravel-hashids.manager.config",
+            "ports": [
+                "rust",
+                "go"
+            ],
+            "php": "getConfig() returns the config repository.",
+            "port": "Read the `hashids` config section with the framework's config().",
+            "reason": "The manager doesn't keep a second handle to the configuration."
+        },
+        {
+            "ability": "laravel-hashids.provider.connection",
+            "ports": [
+                "rust"
+            ],
+            "php": "`hashids.connection` is a binding, not a singleton. Every resolve asks the manager for `connection()`, so it follows a reconnect or a changed default, and it's the manager's cached instance by identity.",
+            "port": "`Hashids` is a singleton: a copy of the default connection as it was at boot, with the same settings and hashes.",
+            "reason": "The default doesn't change at runtime here, so one copy is enough, and a handler can own it."
         }
     ]
 }

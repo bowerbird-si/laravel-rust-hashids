@@ -32,7 +32,7 @@ hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
 # The number of cases in conformance/fixtures/cases/*.json (conformance/README.md states the rule).
-count = 328
+count = 329
 source = "self"
 
 [parity]
@@ -119,7 +119,7 @@ upstream = "`mb_convert_encoding($alphabet, 'UTF-8', mb_detect_encoding($alphabe
 status = "diverged"
 reason = "An alphabet or salt that isn't valid UTF-8 is treated as ASCII, because that is PHP's first guess, and every byte that isn't valid UTF-8 becomes a question mark. Text is valid UTF-8 by type. There is nothing to detect, replace or re-encode."
 tests = [
-  "crates/core/src/tests.rs::invalid_utf8_cannot_be_a_salt_or_alphabet",
+  "crates/core/src/tests.rs::text_is_utf8_by_type_so_phps_encoding_guess_has_no_equivalent",
   "conformance/fixtures/cases/construct.json#alphabet-invalid-utf8-latin1",
 ]
 
@@ -228,6 +228,7 @@ status = "covered"
 core = true
 tests = [
   "crates/core/tests/conformance.rs::encode",
+  "crates/core/tests/properties.rs::every_hash_decodes_back_to_its_numbers",
   "conformance/fixtures/cases/encode.json#default-one-to-twenty",
   "conformance/fixtures/cases/encode.json#custom-one-two-three",
 ]
@@ -283,7 +284,7 @@ upstream = "`ctype_digit((string) $number)` fails: negative, `'6B'`, `'123a'`, `
 status = "covered"
 tests = [
   "crates/core/tests/conformance.rs::encode",
-  "crates/core/src/tests.rs::floats_booleans_and_other_values_are_not_input",
+  "crates/core/src/tests.rs::errors_name_their_cause",
   "conformance/fixtures/cases/encode.json#negative",
 ]
 
@@ -294,7 +295,7 @@ upstream = "Floats and bools are cast with `(string)`"
 status = "diverged"
 reason = "Floats and booleans are cast with (string): encode(1.0), encode(1e3) and encode(true) encode 1, 1000 and 1; encode(1.5) and encode(false) give an empty string. Takes integers. A float or a boolean doesn't compile."
 tests = [
-  "crates/core/src/tests.rs::floats_booleans_and_other_values_are_not_input",
+  "crates/core/src/tests.rs::php_casts_integral_floats_and_true_to_one",
   "conformance/fixtures/cases/encode.json#float-integral",
 ]
 
@@ -329,6 +330,17 @@ tests = [
   "crates/core/tests/conformance.rs::encode",
   "crates/core/src/tests.rs::the_minimum_length_applies_to_decoding_too",
   "conformance/fixtures/cases/encode.json#min-length-one-short",
+]
+
+# A hash of 350 numbers of `u64::MAX`: about 4550 bytes in PHP, which it returns.
+[[ability]]
+id = "hashids.max-hash-bytes"
+upstream = "No limit on a hash's length, in `encode`, `encodeHex` or `decode`"
+status = "diverged"
+reason = "PHP puts no limit on a hash's length: encode() returns every number's digits and pads to any minimum, and decode() reads a hash of any length. A hash is at most 4096 bytes, on encode and on decode. More than 2048 numbers, or a hash above that size, is a TooLong error, refused before anything is allocated for it."
+tests = [
+  "crates/core/src/tests.rs::a_hash_is_at_most_4096_bytes",
+  "crates/core/tests/properties.rs::oversized_input_is_refused_whatever_it_holds",
 ]
 
 # PHP's 16 vectors, 12 and 13 character boundaries, `0000000000000`, upper and lower case.
@@ -375,6 +387,8 @@ core = true
 tests = [
   "crates/core/tests/conformance.rs::decode",
   "crates/core/src/tests.rs::invalid_input_is_an_error_not_an_empty_result",
+  "crates/core/tests/properties.rs::an_edited_hash_never_decodes_to_the_numbers_of_the_hash_it_came_from",
+  "crates/core/tests/properties.rs::no_input_makes_decode_panic",
   "conformance/fixtures/cases/decode.json#changed-separator",
 ]
 
@@ -439,7 +453,8 @@ tests = [
 [[ability]]
 id = "hashids.decode.hex.big-typeerror"
 upstream = "`dechex()` rejects a value above `PHP_INT_MAX`: `TypeError`"
-status = "covered"
+status = "diverged"
+reason = "decodeHex(encode(u64::MAX)) throws TypeError: encode() writes no marker, so the number reaches dechex() as a string. The hash is invalid, and nothing throws."
 tests = [
   "crates/core/src/tests.rs::decode_hex_requires_the_marker_php_drops",
   "conformance/fixtures/cases/hex.json#decode-of-encode-u64-max",
@@ -462,7 +477,7 @@ upstream = "`$this->shuffledAlphabets[$key]` keeps every non-empty shuffle salt,
 status = "diverged"
 reason = "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of every decoded hash picks a pair, so the cache grows with distinct inputs. No cache: every shuffle is computed again, in a few hundred operations."
 tests = [
-  "crates/core/src/tests.rs::no_shuffle_cache_grows_with_decodes",
+  "crates/core/src/hashids.rs::no_shuffle_cache_grows_with_decodes",
   "conformance/fixtures/cases/helpers.json#shuffle-cache-grows",
 ]
 
@@ -490,20 +505,23 @@ tests = [
 [[ability]]
 id = "hashids.multi-byte-split"
 upstream = "Protected `multiByteSplit(string $string): array` (`preg_split('/(?!^)(?=.)/u')`)"
-status = "covered"
+status = "diverged"
+reason = "multiByteSplit() splits with a regular expression whose `.` doesn't match a line feed, so a line feed stays attached to the character before it. Text is Unicode scalar values, one character each: there is no split to get wrong, and a line feed in a salt is rejected."
 tests = [
-  "crates/core/src/tests.rs::alphabet_with_whitespace_or_control_is_rejected",
+  "crates/core/src/tests.rs::salt_with_line_feed_is_rejected",
   "conformance/fixtures/cases/helpers.json#multi-byte-split-vectors",
 ]
 
-# `instanceof HashidsInterface`.
+# `instanceof HashidsInterface`, and the four methods it declares.
 [[ability]]
 id = "hashids.interface"
 upstream = "`HashidsInterface`: `encode`, `decode`, `encodeHex`, `decodeHex`"
 status = "covered"
 tests = [
-  "crates/core/src/tests.rs::errors_name_their_cause",
-  "crates/core/tests/conformance.rs::helpers",
+  "crates/core/src/hashids.rs::inspect_tables_match_php",
+  "crates/core/tests/conformance.rs::encode",
+  "crates/core/tests/conformance.rs::decode",
+  "crates/core/tests/conformance.rs::hex",
 ]
 
 # `getDefaultConnection()` on a fresh app.
@@ -554,6 +572,7 @@ core = true
 tests = [
   "crates/laravel-rust-hashids/tests/conformance.rs::config",
   "crates/laravel-rust-hashids/src/tests.rs::the_environment_configures_the_default_and_main",
+  "crates/laravel-rust-hashids/src/tests.rs::options_default_to_phps_values",
   "conformance/fixtures/cases/config.json#main-values",
   "conformance/fixtures/cases/config.json#app-connection-salt",
   "conformance/fixtures/cases/config.json#app-both-connections",
@@ -593,7 +612,7 @@ upstream = "`Arr::get($config, 'driver')` selects an extension resolver in `make
 status = "diverged"
 reason = "A `driver` key in a connection's config selects a custom implementation registered with `extend()`. A connection is its salt, length and alphabet. There is no driver key."
 tests = [
-  "crates/laravel-rust-hashids/src/tests.rs::a_connection_has_three_settings_and_nothing_else",
+  "crates/laravel-rust-hashids/tests/conformance.rs::config",
   "conformance/fixtures/cases/config.json#driver-key-in-config",
 ]
 
@@ -652,7 +671,7 @@ tests = [
 id = "laravel-hashids.factory.get-client"
 upstream = "Protected `getClient(array $config): Hashids` calls `new Hashids($salt, $length, $alphabet)`"
 status = "diverged"
-reason = "`getClient()` asks the container for an instance of `Hashids`, so another class can be bound in its place. The factory is a singleton with a class alias. `Options::build` always returns a `Hashids`."
+reason = "`getClient()` builds the client itself: `new Hashids($salt, $length, $alphabet)`. The factory is a singleton with a class alias. `Options::build` always returns a `Hashids`."
 tests = [
   "crates/laravel-rust-hashids/tests/conformance.rs::factory",
   "conformance/fixtures/cases/factory.json#same-factory",
@@ -704,7 +723,7 @@ tests = [
 id = "laravel-hashids.manager.reconnect"
 upstream = "`reconnect(?string $name = null)`: disconnect, then connect"
 status = "diverged"
-reason = "`reconnect($name)` forgets a connection's instance, so the next call builds a new one from the config as it is then. The manager is immutable and builds every connection when it's made. Changed settings give a new manager."
+reason = "`reconnect($name)` drops a connection's instance and returns a new one, built from the config as it is then. The manager is immutable and builds every connection when it's made. Changed settings give a new manager."
 tests = [
   "crates/laravel-rust-hashids/src/tests.rs::changed_settings_give_a_new_manager",
   "conformance/fixtures/cases/manager.json#reconnect",
@@ -715,7 +734,7 @@ tests = [
 id = "laravel-hashids.manager.disconnect"
 upstream = "`disconnect(?string $name = null)`"
 status = "diverged"
-reason = "`disconnect($name)` forgets a connection's instance, and `disconnect()` forgets them all. The manager is immutable: it keeps its connections for as long as it lives."
+reason = "`disconnect($name)` forgets a connection's instance. `disconnect()` forgets the default connection's, and no other. The manager is immutable: it keeps its connections for as long as it lives."
 tests = [
   "crates/laravel-rust-hashids/src/tests.rs::changed_settings_give_a_new_manager",
   "conformance/fixtures/cases/manager.json#disconnect",
@@ -750,7 +769,8 @@ tests = [
 [[ability]]
 id = "laravel-hashids.manager.make-connection"
 upstream = "Protected `makeConnection(string $name)`: extension by name, then by `driver`, then `createConnection()`"
-status = "covered"
+status = "diverged"
+reason = "makeConnection($name) asks the extensions by name, then by driver, then the factory. Every connection is built from its config at boot."
 tests = [
   "crates/laravel-rust-hashids/tests/conformance.rs::manager",
   "conformance/fixtures/cases/manager.json#make-connection",
@@ -807,7 +827,8 @@ tests = [
 [[ability]]
 id = "laravel-hashids.manager.config"
 upstream = "`getConfig(): Repository`"
-status = "covered"
+status = "diverged"
+reason = "getConfig() returns the config repository. Read the `hashids` config section with the framework's config()."
 tests = [
   "crates/laravel-rust-hashids/tests/conformance.rs::manager",
   "conformance/fixtures/cases/manager.json#config",
@@ -876,7 +897,7 @@ tests = [
 id = "laravel-hashids.provider.boot"
 upstream = "`boot()` calls `setupConfig()`"
 status = "diverged"
-reason = "`boot()` merges the package's config file. Connections are built on first use, so a bad one throws then. `boot` builds every connection: a bad one, or a default that isn't configured, stops the application before it serves a request."
+reason = "`boot()` calls `setupConfig()`: it publishes `config/hashids.php` and merges it into the `hashids` config. Connections are built on first use, so a bad one throws then. `boot` builds every connection: a bad one, or a default that isn't configured, stops the application before it serves a request."
 tests = [
   "crates/laravel-rust-hashids/tests/application.rs::boot_refuses_an_invalid_connection",
   "crates/laravel-rust-hashids/tests/application.rs::boot_refuses_a_default_connection_that_isnt_configured",
@@ -912,14 +933,18 @@ tests = [
 [[ability]]
 id = "laravel-hashids.provider.connection"
 upstream = "`registerBindings()`: binding `hashids.connection` (not a singleton), alias `Hashids\\Hashids::class`; resolves `connection()`"
-status = "covered"
+status = "diverged"
 core = true
+reason = "`hashids.connection` is a binding, not a singleton. Every resolve asks the manager for `connection()`, so it follows a reconnect or a changed default, and it's the manager's cached instance by identity. `Hashids` is a singleton: a copy of the default connection as it was at boot, with the same settings and hashes."
 tests = [
+  "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
   "crates/laravel-rust-hashids/tests/application.rs::handlers_inject_the_manager_and_the_default_connection",
   "crates/laravel-rust-hashids/tests/conformance.rs::provider",
   "conformance/fixtures/cases/provider.json#resolve-connection",
   "conformance/fixtures/cases/provider.json#connection-alias",
   "conformance/fixtures/cases/provider.json#connection-is-the-managers",
+  "conformance/fixtures/cases/provider.json#connection-new-after-reconnect",
+  "conformance/fixtures/cases/provider.json#connection-follows-default",
 ]
 
 # Value.
@@ -927,7 +952,7 @@ tests = [
 id = "laravel-hashids.provider.provides"
 upstream = "`provides()` lists `hashids`, `hashids.factory`, `hashids.connection`"
 status = "diverged"
-reason = "The provider is deferred: `provides()` lists `hashids`, `hashids.factory` and `hashids.connection`. The provider isn't deferred. Its two singletons are built the first time they're resolved."
+reason = "The provider declares `provides()`, which lists `hashids`, `hashids.factory` and `hashids.connection`. It isn't a deferred provider: it doesn't implement `DeferrableProvider`. There is no `provides()`, and the provider isn't deferred either: its two singletons are built the first time they're resolved."
 tests = [
   "crates/laravel-rust-hashids/tests/application.rs::the_provider_registers_the_manager_and_the_default_connection",
   "conformance/fixtures/cases/provider.json#provides",
