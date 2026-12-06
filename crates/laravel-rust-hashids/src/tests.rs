@@ -90,9 +90,9 @@ fn a_connection_is_added_or_replaced() {
     );
 }
 
-/// `laravel-hashids.config.connection.driver`: there are no drivers. A connection is its settings.
+/// `laravel-hashids.config.connection.salt`, `.length` and `.alphabet`: the defaults are PHP's.
 #[test]
-fn a_connection_has_three_settings_and_nothing_else() {
+fn options_default_to_phps_values() {
     let options = Options::default();
     assert_eq!(options.salt, "");
     assert_eq!(options.min_length, 0);
@@ -118,10 +118,10 @@ fn a_connections_settings_are_read_by_its_literal_name() {
 #[test]
 fn the_length_is_bounded_and_never_negative() {
     assert_eq!(Options::new().min_length(1024).build().map(|_| ()), Ok(()));
-    assert_eq!(
-        Options::new().min_length(1025).build().map(|_| ()),
-        Err(ConfigError::MinLengthTooLarge { min_length: 1025 })
-    );
+    assert!(matches!(
+        Options::new().min_length(1025).build(),
+        Err(ConfigError::MinLengthTooLarge { min_length: 1025, .. })
+    ));
 }
 
 // -------------------------------------------------------------------------------------------- manager
@@ -164,7 +164,10 @@ fn an_invalid_connection_stops_the_manager_with_its_name() {
     match HashidsManager::new(&config) {
         Err(ManagerError::InvalidConnection { name, source }) => {
             assert_eq!(name, "bad");
-            assert_eq!(source, ConfigError::AlphabetTooShort { unique: 3 });
+            assert!(
+                matches!(source, ConfigError::AlphabetTooShort { unique: 3, .. }),
+                "{source}"
+            );
         }
         other => panic!("{other:?}"),
     }

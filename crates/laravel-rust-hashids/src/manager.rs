@@ -151,7 +151,7 @@ impl fmt::Debug for HashidsManager {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ManagerError {
-    /// No connection has that name. PHP: `InvalidArgumentException` with "Connection [x] not configured.".
+    /// No connection has that name. PHP: `InvalidArgumentException` with "Connection \[x\] not configured.".
     #[non_exhaustive]
     NotConfigured {
         /// The name that was asked for.

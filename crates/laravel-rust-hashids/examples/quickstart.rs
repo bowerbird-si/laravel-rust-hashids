@@ -34,7 +34,7 @@ async fn hashes() -> laravel::Result<()> {
     let hash = hashids::encode_one(42).await?;
     println!("42 is {hash}");
 
-    // A hash from a URL is user input: a bad or foreign one is a 404.
+    // A hash from a URL is user input: one that fails the checks is a 404.
     match hashids::decode_one::<u64>(&hash).await {
         Ok(number) => println!("{hash} is {number} again"),
         Err(error) => println!("{hash}: {}", error.status()),

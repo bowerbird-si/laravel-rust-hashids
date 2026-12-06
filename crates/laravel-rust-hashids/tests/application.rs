@@ -255,3 +255,73 @@ async fn the_environment_configures_the_default_and_main() {
 fn an_invalid_environment_variable_stops_the_application() {
     let _app = application(|_| {}, &[("HASHIDS_LENGTH", "many")]);
 }
+
+/// `laravel-hashids.config.default`, `manager.default-get` and `facade.connection`: the default
+/// connection is the one its name says, and it keeps its own salt and length.
+#[tokio::test]
+async fn the_default_connection_is_the_one_its_name_says() {
+    let app = application(
+        |config| {
+            config.default = String::from("alerts");
+            config
+                .connection("alerts", Options::new().salt("alerts salt").min_length(12))
+                .connection("main", Options::new().salt("another salt"));
+        },
+        &[],
+    );
+    app.boot().await.unwrap();
+    let alerts = Options::new()
+        .salt("alerts salt")
+        .min_length(12)
+        .build()
+        .unwrap()
+        .encode_one(5)
+        .unwrap();
+    let main = Options::new()
+        .salt("another salt")
+        .build()
+        .unwrap()
+        .encode_one(5)
+        .unwrap();
+    assert_eq!(alerts.len(), 12);
+    assert_ne!(alerts, main);
+    app.scope(async || {
+        let manager = laravel::resolve::<HashidsManager>().await.unwrap();
+        assert_eq!(manager.default_name(), "alerts");
+        assert_eq!(manager.encode_one(5).unwrap(), alerts);
+        let default = laravel_rust_hashids::default_connection().await.unwrap();
+        assert_eq!(default.min_length(), 12);
+        assert_eq!(laravel_rust_hashids::encode_one(5).await.unwrap(), alerts);
+        let named = laravel_rust_hashids::connection("main").await.unwrap();
+        assert_eq!(named.min_length(), 0);
+        assert_eq!(named.encode_one(5).unwrap(), main);
+    })
+    .await;
+}
+
+/// A hash check isn't authentication. This is PHP's own case
+/// `decode/wrong-salt-decodes-to-other-numbers`, through the facade: a hash made with another salt
+/// passes the checks and decodes to another id.
+#[tokio::test]
+async fn a_hash_of_another_connection_can_decode_to_another_id() {
+    let app = application(
+        |config| {
+            config.default = String::from("with-b");
+            config
+                .connection("with-a", Options::new().salt("a"))
+                .connection("with-b", Options::new().salt("b"))
+                .connection("main", Options::new());
+        },
+        &[],
+    );
+    app.scope(async || {
+        let hash = laravel_rust_hashids::connection("with-a")
+            .await
+            .unwrap()
+            .encode_one(138)
+            .unwrap();
+        assert_eq!(hash, "lVB");
+        assert_eq!(laravel_rust_hashids::decode_one::<u64>(&hash).await.unwrap(), 531);
+    })
+    .await;
+}

@@ -5,17 +5,18 @@
 //! [`vinkla/hashids`]: https://github.com/vinkla/laravel-hashids
 //!
 //! **Hashids is obfuscation, not encryption.** A handful of hashes is enough to recover the alphabet,
-//! and a hash made with another salt can decode to other numbers instead of failing. Use it to hide
-//! sequence numbers in URLs, and authorize a decoded id as you would any other input.
+//! and a hash made with another salt can decode to other numbers instead of failing. A hash check
+//! isn't authentication, and a decode's running time varies with the salt. Use it to hide sequence
+//! numbers in URLs, and authorize a decoded id as you would any other input.
 //!
 //! # Install
+//!
+//! Until the first release, use the repository:
+//! `laravel-rust-hashids = { git = "https://github.com/bowerbird-si/laravel-rust-hashids" }`. After it:
 //!
 //! ```sh
 //! cargo add laravel-rust-hashids
 //! ```
-//!
-//! Until the first release, use the repository instead:
-//! `laravel-rust-hashids = { git = "https://github.com/bowerbird-si/laravel-rust-hashids" }`.
 //!
 //! Register the provider and add connections in your application builder:
 //!
@@ -49,7 +50,7 @@
 //! use laravel::routing::Params;
 //! use laravel_rust_hashids as hashids;
 //!
-//! // A bad or foreign hash is a 404, never a 500.
+//! // A hash that fails the connection's checks is a 404, never a 500.
 //! async fn show(Params(user): Params<String>) -> laravel::Result<String> {
 //!     let id: i64 = hashids::decode_one(&user).await?;
 //!     // Look the user up with `id`, and authorize it as any other input.
@@ -144,11 +145,13 @@ pub async fn encode_one<N: Number>(number: N) -> laravel::Result<String> {
 
 /// Decodes a hash with the default connection. PHP: `Hashids::decode($hash)`.
 ///
+/// The hash passes the default connection's checks, or the call fails. Hashids doesn't authenticate a
+/// hash: one made with another salt can pass and decode to other numbers, so authorize the id you get.
+///
 /// # Errors
 ///
-/// A `404` for every hash the default connection didn't produce: empty, edited, made with another
-/// salt, too long, or holding a number above `u64::MAX`. A `500` when `HashidsServiceProvider` isn't
-/// registered.
+/// A `404` when the hash fails the default connection's checks: it's empty, edited, too long, or holds
+/// a number above `u64::MAX`. A `500` when `HashidsServiceProvider` isn't registered.
 pub async fn decode(hash: &str) -> laravel::Result<Vec<u64>> {
     let hashids: Inject<Hashids> = laravel::resolve().await?;
     hashids.decode(hash).map_err(|_| laravel::abort(404))
@@ -158,8 +161,8 @@ pub async fn decode(hash: &str) -> laravel::Result<Vec<u64>> {
 ///
 /// # Errors
 ///
-/// A `404` when [`decode`](decode) fails, when the hash holds zero or several numbers, or when the
-/// number doesn't fit `N`. A `500` when `HashidsServiceProvider` isn't registered.
+/// A `404` when [`decode`] fails, when the hash holds several numbers, or when the number doesn't fit
+/// `N`. A `500` when `HashidsServiceProvider` isn't registered.
 pub async fn decode_one<N: Number>(hash: &str) -> laravel::Result<N> {
     let hashids: Inject<Hashids> = laravel::resolve().await?;
     hashids.decode_one(hash).map_err(|_| laravel::abort(404))
@@ -180,7 +183,7 @@ pub async fn encode_hex(hex: &str) -> laravel::Result<String> {
 ///
 /// # Errors
 ///
-/// A `404` for every hash that didn't come from [`encode_hex`](encode_hex). A `500` when
+/// A `404` for every hash that didn't come from [`encode_hex`]. A `500` when
 /// `HashidsServiceProvider` isn't registered.
 pub async fn decode_hex(hash: &str) -> laravel::Result<String> {
     let hashids: Inject<Hashids> = laravel::resolve().await?;
