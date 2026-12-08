@@ -151,9 +151,8 @@ These apply to both crates.
   above that it's invalid. PHP returns numbers of any size as decimal strings.
 - `decode_hex` requires the marker digit and the chunk lengths `encode_hex` writes. PHP drops each
   number's first hex digit without looking, and throws a `TypeError` above `PHP_INT_MAX`.
-- Nothing is cached between calls. PHP's shuffle cache keeps one entry per (alphabet, salt) pair,
-  and the first character of each decoded hash picks the salt: it can grow to one entry per
-  character of the alphabet.
+- Nothing is cached between calls. PHP's shuffle cache keeps an entry per shuffled alphabet, and a
+  decode adds one for each of its numbers: a hash of 100 numbers adds 100 entries.
 - PHP's `multiByteSplit()` glues a line feed to the character before it. Here text is Unicode scalar
   values, which is also why a line feed in a salt is rejected.
 

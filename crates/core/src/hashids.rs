@@ -900,8 +900,8 @@ mod internal_tests {
 
     #[test]
     fn no_shuffle_cache_grows_with_decodes() {
-        // PHP remembers every shuffle salt an instance sees; the first character of each decoded
-        // hash picks one, so memory grows with the alphabet. A `Hashids` has nothing to grow:
+        // PHP remembers every shuffled alphabet an instance sees, and a decode adds one per number,
+        // so memory grows with what is decoded. A `Hashids` has nothing to grow:
         // the destructuring fails to compile when a field is added, and then this test decides
         // with it whether that field may grow.
         let hashids = Hashids::default();

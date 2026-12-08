@@ -477,7 +477,7 @@ tests = [
 id = "hashids.shuffle.cache"
 upstream = "`$this->shuffledAlphabets[$key]` keeps every non-empty shuffle salt, without eviction"
 status = "diverged"
-reason = "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of each decoded hash picks a pair, so the cache can grow to one entry per character of the alphabet. No cache: every shuffle is computed again, in a few hundred operations."
+reason = "shuffle() remembers every shuffled alphabet. A decode adds an entry for each of its numbers, so a hash of 100 numbers adds 100 entries. No cache: every shuffle is computed again, in a few hundred operations."
 tests = [
   "crates/core/src/hashids.rs::no_shuffle_cache_grows_with_decodes",
   "conformance/fixtures/cases/helpers.json#shuffle-cache-grows",

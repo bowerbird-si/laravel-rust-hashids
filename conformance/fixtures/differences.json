@@ -158,7 +158,7 @@
                 "rust",
                 "go"
             ],
-            "php": "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of each decoded hash picks a pair, so the cache can grow to one entry per character of the alphabet.",
+            "php": "shuffle() remembers every shuffled alphabet. A decode adds an entry for each of its numbers, so a hash of 100 numbers adds 100 entries.",
             "port": "No cache: every shuffle is computed again, in a few hundred operations.",
             "reason": "Untrusted input must not grow memory."
         },
