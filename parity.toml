@@ -575,6 +575,7 @@ tests = [
   "crates/laravel-rust-hashids/tests/conformance.rs::config",
   "crates/laravel-rust-hashids/src/tests.rs::the_environment_configures_the_default_and_main",
   "crates/laravel-rust-hashids/src/tests.rs::options_default_to_phps_values",
+  "crates/laravel-rust-hashids/tests/application.rs::a_salt_that_isnt_utf8_stops_the_application",
   "conformance/fixtures/cases/config.json#main-values",
   "conformance/fixtures/cases/config.json#app-connection-salt",
   "conformance/fixtures/cases/config.json#app-both-connections",

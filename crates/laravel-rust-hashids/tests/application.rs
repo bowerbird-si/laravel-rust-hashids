@@ -256,6 +256,52 @@ fn an_invalid_environment_variable_stops_the_application() {
     let _app = application(|_| {}, &[("HASHIDS_LENGTH", "many")]);
 }
 
+/// A `HASHIDS_*` variable of bytes that aren't valid UTF-8 can't be read as text, and the
+/// application's `Env` leaves it out: a salt would fall back to none, and every id would encode
+/// unsalted. Boot stops instead, and the error names the variable, not its bytes. Only a child
+/// process can be given such a variable.
+#[cfg(unix)]
+#[test]
+fn a_salt_that_isnt_utf8_stops_the_application() {
+    use std::os::unix::ffi::OsStringExt;
+
+    let salt = std::ffi::OsString::from_vec(vec![0xff, 0xfe, 0xfd]);
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "boot_in_a_process_with_a_salt_that_isnt_utf8",
+            "--nocapture",
+        ])
+        .env("HASHIDS_SALT", salt)
+        .output()
+        .unwrap();
+    assert!(
+        !output.status.success(),
+        "the application booted without its salt"
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("`HASHIDS_SALT` is set to bytes that aren't valid UTF-8"),
+        "{stderr}"
+    );
+}
+
+/// Run by `a_salt_that_isnt_utf8_stops_the_application`, in the child process it starts. Anywhere
+/// else there is no such salt, and it does nothing.
+#[cfg(unix)]
+#[tokio::test]
+async fn boot_in_a_process_with_a_salt_that_isnt_utf8() {
+    let unreadable = std::env::var_os("HASHIDS_SALT").is_some_and(|salt| salt.to_str().is_none());
+    if !unreadable {
+        return;
+    }
+    let error = match application(|_| {}, &[]).boot().await {
+        Ok(()) => panic!("the application booted without its salt"),
+        Err(error) => error,
+    };
+    panic!("{error}");
+}
+
 /// `laravel-hashids.config.default`, `manager.default-get` and `facade.connection`: the default
 /// connection is the one its name says, and it keeps its own salt and length.
 #[tokio::test]

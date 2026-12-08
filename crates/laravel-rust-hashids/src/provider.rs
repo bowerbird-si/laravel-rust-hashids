@@ -31,7 +31,9 @@ use crate::{HashidsConfig, HashidsManager};
 /// `Hashids` as a singleton holding the default connection (PHP: the `hashids.connection` binding),
 /// and the [facade functions](crate) (PHP: the `Hashids` facade). A handler takes either with
 /// `Inject`. When the application boots, every connection is built, so a connection with invalid
-/// settings stops the application before it serves a request.
+/// settings stops the application before it serves a request. So does a `HASHIDS_*` variable that is
+/// set to bytes which aren't valid UTF-8: it can't be read as text, and a salt that can't be read
+/// must not fall back to none. The error names the variable, not its bytes.
 ///
 /// PHP also binds a factory, `hashids.factory`; here [`Options::build`](crate::Options::build) is the
 /// factory.
@@ -54,6 +56,7 @@ impl ServiceProvider for HashidsServiceProvider {
 
     fn register(&self, app: &mut Registrar) {
         app.singleton(|app: Container| async move {
+            refuse_unreadable_environment()?;
             Ok(HashidsManager::new(app.config().section::<HashidsConfig>())?)
         });
         app.singleton(|app: Container| async move {
@@ -67,4 +70,29 @@ impl ServiceProvider for HashidsServiceProvider {
         app.resolve::<HashidsManager>().await?;
         Ok(())
     }
+}
+
+/// The variables the section reads from the environment.
+const VARIABLES: [&str; 4] = [
+    "HASHIDS_CONNECTION",
+    "HASHIDS_SALT",
+    "HASHIDS_LENGTH",
+    "HASHIDS_ALPHABET",
+];
+
+/// Stops the application when one of `VARIABLES` is set to bytes that aren't valid UTF-8.
+///
+/// The application's [`Env`] holds text, so it leaves such a variable out, and the setting takes its
+/// default without a word. For a salt that default is none: every id would encode unsalted. The
+/// error names the variable, never its bytes.
+fn refuse_unreadable_environment() -> laravel::Result<()> {
+    for key in VARIABLES {
+        let unreadable = std::env::var_os(key).is_some_and(|value| value.to_str().is_none());
+        if unreadable {
+            return Err(laravel::Error::msg(format!(
+                "`{key}` is set to bytes that aren't valid UTF-8"
+            )));
+        }
+    }
+    Ok(())
 }
