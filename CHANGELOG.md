@@ -6,16 +6,30 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
+First release, alpha.
+
 ### Added
 
-- The package scaffold.
-- The PHP parity oracle: 328 cases run through vinkla/hashids 14.0.0 and hashids/hashids 5.0.2, in the
-  pinned PHP image, with a coverage matrix of 82 abilities.
-- `laravel-rust-hashids-core`: the Hashids algorithm of PHP's `hashids/hashids` 5.0.2, matching its
-  output byte for byte, with typed errors and limits where PHP fails silently or without bound.
+- `laravel-rust-hashids-core`: the Hashids algorithm of PHP's `hashids/hashids` 5.0.2, with the same
+  output for every input it takes, typed errors, and limits where PHP fails silently or without
+  bound: a hash is at most 4096 bytes, the minimum length is 0 to 1024, an alphabet has at most 256
+  unique characters and no whitespace or control character, and a salt has no line feed.
 - `laravel-rust-hashids`: the Laravel for Rust bridge of `vinkla/hashids` 14.0.0, on the core crate:
   a `HashidsConfig` section, a `HashidsManager` with named connections, `HashidsServiceProvider`, and
   facade functions where a failed decode is a `404`. The application boots only once every connection
   is built.
 - The environment variables `HASHIDS_CONNECTION`, `HASHIDS_SALT`, `HASHIDS_LENGTH` and
   `HASHIDS_ALPHABET`.
+- Guides: getting started, and migrating from PHP.
+
+### Differences from PHP
+
+- Hashids is obfuscation, not encryption: a hash made with another salt can pass the checks and
+  decode to other numbers. The README says so.
+- 45 of the 83 abilities in the coverage matrix differ on purpose, each with its reason in
+  `parity.toml` and the README. Among them: `encode` takes integers, where PHP also casts digit
+  strings, floats and booleans; a hash with whitespace around it is invalid; numbers come back as
+  `u64`, where PHP gives a decimal string above `PHP_INT_MAX`; and the manager is immutable, so there
+  is no `reconnect`, `disconnect`, `extend` or `setDefaultConnection`.

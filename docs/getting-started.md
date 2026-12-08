@@ -4,12 +4,14 @@ This page adds laravel-rust-hashids to a Laravel for Rust application and turns 
 
 ## Install
 
-The crate isn't released yet. Until it is, add it from git:
+Add the crate from crates.io:
 
 ```toml
 [dependencies]
-laravel-rust-hashids = { git = "https://github.com/bowerbird-si/laravel-rust-hashids" }
+laravel-rust-hashids = "0.1"
 ```
+
+For the algorithm alone, without Laravel, `laravel-rust-hashids-core = "0.1"` is on crates.io too.
 
 It needs `laravel-rust` 0.2 and Rust 1.99 or newer. It re-exports everything of
 `laravel-rust-hashids-core`, the algorithm, so one dependency is enough.

@@ -11,12 +11,11 @@
 //!
 //! # Install
 //!
-//! Until the first release, use the repository:
-//! `laravel-rust-hashids = { git = "https://github.com/bowerbird-si/laravel-rust-hashids" }`. After it:
-//!
 //! ```sh
 //! cargo add laravel-rust-hashids
 //! ```
+//!
+//! `cargo add laravel-rust-hashids-core` is the algorithm alone, without Laravel.
 //!
 //! Register the provider and add connections in your application builder:
 //!
