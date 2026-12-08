@@ -7,6 +7,10 @@
 //! result this crate gives; each listed case has a `diverged` ability in `parity.toml`. A step nothing
 //! can run must name the `diverged` ability that says why, or work with what such a step didn't return.
 //! `src/tests.rs` and `tests/application.rs` show each replacement.
+//!
+//! A step works with what an earlier step returned only where its fixture says so (`{"$step": n}`).
+//! `same` compares the instances this crate really has: a connection a manager keeps, and a copy of it
+//! that the container or the facade gave, are not the same.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -22,6 +26,11 @@ use laravel_rust_hashids::{
     ConfigError, Hashids, HashidsConfig, HashidsManager, HashidsServiceProvider, ManagerError, Options,
 };
 use serde_json::{Map, Value, json};
+
+/// This crate's connection type, as PHP's `Hashids\Hashids` has its place.
+const HASHIDS: &str = "laravel_rust_hashids::Hashids";
+/// This crate's manager type, as PHP's `Vinkla\Hashids\HashidsManager` has its place.
+const MANAGER: &str = "laravel_rust_hashids::HashidsManager";
 
 // --------------------------------------------------------------------------------------------- settings
 
@@ -264,8 +273,11 @@ impl std::fmt::Display for Refusal {
 /// The application's manager, or why there is none.
 #[derive(Debug, Clone)]
 enum Built {
-    Manager(HashidsManager),
-    Failed(ManagerError),
+    /// The application's manager, as the container resolved it.
+    Manager(Arc<HashidsManager>),
+    /// The application didn't boot: what the manager's constructor refused, and what boot said.
+    Refused { error: ManagerError, boot: String },
+    /// A value in PHP's config has no place in this crate's, so there is no application.
     Unrepresentable(String),
 }
 
@@ -273,14 +285,15 @@ impl Built {
     fn refusal(&self) -> Option<Refusal> {
         match self {
             Self::Manager(_) => None,
-            Self::Failed(error) => Some(Refusal::from(error.clone())),
+            Self::Refused { error, .. } => Some(Refusal::from(error.clone())),
             Self::Unrepresentable(why) => Some(Refusal::Unrepresentable(why.clone())),
         }
     }
 
-    fn connection(&self, name: &str) -> Result<Hashids, Refusal> {
+    /// A connection the manager keeps: the instance itself.
+    fn connection(&self, name: &str) -> Result<&Hashids, Refusal> {
         match self {
-            Self::Manager(manager) => manager.connection(name).cloned().map_err(Refusal::from),
+            Self::Manager(manager) => manager.connection(name).map_err(Refusal::from),
             other => Err(other.refusal().expect("a refusal")),
         }
     }
@@ -297,7 +310,7 @@ impl std::fmt::Display for Built {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Manager(_) => f.write_str("the manager was built"),
-            Self::Failed(error) => write!(f, "{error}"),
+            Self::Refused { boot, .. } => f.write_str(boot),
             Self::Unrepresentable(why) => write!(f, "{why}"),
         }
     }
@@ -412,7 +425,7 @@ static DIVERGENCES: std::sync::LazyLock<Vec<(&'static str, &'static str, usize, 
                 1,
                 Expect::Refused(Refusal::NotConfigured(String::from("alternative"))),
             ),
-            // PHP reads `'0'` as no name; here it's a connection's name.
+            // PHP reads `'0'` as no name; here it's a connection's name, with its own salt.
             (
                 "manager",
                 "connection-zero-name",
@@ -423,9 +436,7 @@ static DIVERGENCES: std::sync::LazyLock<Vec<(&'static str, &'static str, usize, 
                 "manager",
                 "connection-zero-name-configured",
                 1,
-                Expect::Value(
-                    json!({"class": "Hashids\\Hashids", "salt": "<another salt>", "min_hash_length": 0}),
-                ),
+                Expect::Value(json!({"class": HASHIDS, "salt": "zero", "min_hash_length": 0})),
             ),
             // PHP reads the name with dot notation and crashes; here the name is literal.
             (
@@ -449,11 +460,19 @@ static DIVERGENCES: std::sync::LazyLock<Vec<(&'static str, &'static str, usize, 
             ),
             // Connections are never forgotten or rebuilt.
             ("manager", "disconnect", 5, Expect::Value(json!(true))),
+            // The container's `Hashids` is a singleton, not a fresh copy at each resolve.
             (
                 "provider",
                 "connection-new-after-reconnect",
                 3,
                 Expect::Value(json!(true)),
+            ),
+            // The container's `Hashids` is a copy of the manager's connection, not that instance.
+            (
+                "provider",
+                "connection-is-the-managers",
+                2,
+                Expect::Value(json!(false)),
             ),
             // The default connection is fixed when the manager is built.
             ("manager", "default-set", 2, Expect::Value(json!("main"))),
@@ -463,35 +482,42 @@ static DIVERGENCES: std::sync::LazyLock<Vec<(&'static str, &'static str, usize, 
                 "provider",
                 "connection-follows-default",
                 3,
-                Expect::Value(
-                    json!({"class": "Hashids\\Hashids", "salt": "<another salt>", "min_hash_length": 0}),
-                ),
+                Expect::Value(json!({"class": HASHIDS, "salt": "", "min_hash_length": 0})),
             ),
             ("facade", "set-default-connection", 2, Expect::Value(json!("jR"))),
+            // The facade's `connection()` is a copy of the manager's connection, not that instance.
+            ("facade", "root-is-manager", 3, Expect::Value(json!(false))),
             // No `extend()`: the connection is the one built from its settings.
             (
                 "manager",
                 "extend-by-name",
                 2,
-                Expect::Value(
-                    json!({"class": "Hashids\\Hashids", "salt": "<another salt>", "min_hash_length": 0}),
-                ),
+                Expect::Value(json!({"class": HASHIDS, "salt": "", "min_hash_length": 0})),
             ),
             (
                 "manager",
                 "extend-by-driver",
                 2,
-                Expect::Value(
-                    json!({"class": "Hashids\\Hashids", "salt": "<another salt>", "min_hash_length": 0}),
-                ),
+                Expect::Value(json!({"class": HASHIDS, "salt": "x", "min_hash_length": 0})),
             ),
             (
                 "manager",
                 "extend-name-before-driver",
                 3,
-                Expect::Value(
-                    json!({"class": "Hashids\\Hashids", "salt": "<another salt>", "min_hash_length": 0}),
-                ),
+                Expect::Value(json!({"class": HASHIDS, "salt": "x", "min_hash_length": 0})),
+            ),
+            // PHP gives a value above `PHP_INT_MAX` back as a decimal string; this crate as the integer.
+            (
+                "facade",
+                "u64-max",
+                0,
+                Expect::Value(json!([18446744073709551615_u64])),
+            ),
+            (
+                "facade",
+                "u64-max-twice",
+                1,
+                Expect::Value(json!([18446744073709551615_u64, 18446744073709551615_u64])),
             ),
         ]
     });
@@ -508,6 +534,9 @@ const DOCUMENTED_BY: &[(&str, &str, &str)] = &[
         "set-default-connection",
         "laravel-hashids.facade.manager-methods",
     ),
+    ("facade", "root-is-manager", "laravel-hashids.provider.connection"),
+    ("facade", "u64-max", "hashids.decode.big"),
+    ("facade", "u64-max-twice", "hashids.decode.big"),
 ];
 
 thread_local! {
@@ -533,21 +562,34 @@ fn is_listed(group: &str, id: &str, step: usize) -> bool {
 
 // ------------------------------------------------------------------------------------------------- case
 
+/// Which manager a connection handle looks its connection up in.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Source {
+    /// The application's.
+    App,
+    /// A second one, the handle at that index.
+    Second(usize),
+}
+
 /// What a step returned, as this crate sees it.
 #[derive(Debug, Clone)]
 enum Handle {
     /// The application's manager.
     Manager,
     /// A second manager, from `manager_new`.
-    Second(HashidsManager),
-    /// A connection by name. `instance` is `None` for a manager's own connection, and the copy the
-    /// container or the facade gave otherwise.
+    Second(Arc<HashidsManager>),
+    /// A connection by name in a manager, or a copy of one a step was given (`copy`): the
+    /// container's `Hashids`, or the facade's `connection()`.
     Connection {
+        source: Source,
         name: String,
-        instance: Option<Box<Hashids>>,
+        copy: Option<Arc<Hashids>>,
     },
     /// A connection built on its own, with the settings it was built from.
-    Built(Box<Options>),
+    Built {
+        options: Box<Options>,
+        instance: Arc<Hashids>,
+    },
     /// The application's config section.
     Config,
 }
@@ -589,17 +631,32 @@ fn argument(steps: &[Value], value: &Value) -> Value {
     }
 }
 
-/// What PHP's `encode()` was given, as this crate can give it.
+/// What PHP's `encode()` was given, as this crate can give it: an integer, or a digit string
+/// without a leading zero, which is the number it spells up to `u64::MAX`.
+fn number(value: &Value) -> Result<u64, String> {
+    match value {
+        Value::Number(number) => number
+            .as_u64()
+            .ok_or_else(|| format!("{value} isn't a whole number this crate takes")),
+        Value::String(text)
+            if !text.is_empty()
+                && !text.starts_with('0')
+                && text.bytes().all(|byte| byte.is_ascii_digit()) =>
+        {
+            text.parse().map_err(|_| format!("{text} is above u64::MAX"))
+        }
+        _ => Err(format!("{value} isn't a number")),
+    }
+}
+
 fn numbers(args: &[Value]) -> Result<Vec<u64>, String> {
-    args.iter()
-        .map(|value| value.as_u64().ok_or_else(|| format!("{value} isn't a number")))
-        .collect()
+    args.iter().map(number).collect()
 }
 
 /// What a facade function returned.
 enum Facade {
     Value(Value),
-    Connection(Box<Hashids>),
+    Connection(Arc<Hashids>),
 }
 
 async fn facade_call(method: &str, args: &[Value]) -> laravel::Result<Facade> {
@@ -617,7 +674,7 @@ async fn facade_call(method: &str, args: &[Value]) -> laravel::Result<Facade> {
         )),
         "encodeHex" => Facade::Value(Value::String(laravel_rust_hashids::encode_hex(&text(0)).await?)),
         "decodeHex" => Facade::Value(Value::String(laravel_rust_hashids::decode_hex(&text(0)).await?)),
-        "connection" => Facade::Connection(Box::new(laravel_rust_hashids::connection(&text(0)).await?)),
+        "connection" => Facade::Connection(Arc::new(laravel_rust_hashids::connection(&text(0)).await?)),
         _ => unreachable!("a facade function"),
     })
 }
@@ -658,11 +715,21 @@ fn section_of(config: &HashidsConfig) -> Section {
     }
 }
 
-/// What PHP's config has that this crate's section doesn't, each a `diverged` ability in `parity.toml`.
-const CONFIG_ONLY: &[&str] = &["alternative", "driver"];
+/// What PHP's config has that this crate's section doesn't, by its path in a `config_get` result:
+/// the shipped `alternative` connection, and the `driver` key of a connection. Each is a `diverged`
+/// ability in `parity.toml` (`laravel-hashids.config.connections.alternative`,
+/// `laravel-hashids.config.connection.driver`).
+const CONFIG_ABSENT: &[&str] = &["alternative", "connections.alternative", "driver"];
 
-/// What PHP's `inspect` shows beyond a connection's settings: tables the core crate's own tests check.
-const INSPECT_ONLY: &[&str] = &[
+/// What this crate's config has that PHP's doesn't: every connection's settings always carry
+/// their length and alphabet, where PHP's array has only what was written to it
+/// (`laravel-hashids.config.merge`).
+const CONFIG_EXTRA: &[&str] = &["length", "alphabet"];
+
+/// What PHP's `inspect` shows beyond a connection's settings: tables the core crate's own tests
+/// check, each a `diverged` ability in `parity.toml` (`hashids.math.extension`,
+/// `hashids.constants`, `hashids.shuffle.cache`).
+const INSPECT_ABSENT: &[&str] = &[
     "interface",
     "math",
     "alphabet",
@@ -671,23 +738,28 @@ const INSPECT_ONLY: &[&str] = &[
     "shuffle_cache_size",
 ];
 
-/// PHP's value with what this crate doesn't have left out, where `parity.toml` says so. Any other
-/// key of PHP's that `port` lacks fails the test.
-fn strip(php: &Value, port: &Value, allowed: &[&str]) -> Value {
+/// PHP's value with what this crate doesn't have left out, where `parity.toml` says so: a key this
+/// crate's value lacks is left out only at a path in `absent`. Any other fails the test.
+fn strip(php: &Value, port: &Value, path: &str, absent: &[&str]) -> Value {
     match (php, port) {
         (Value::Object(fields), Value::Object(port)) => {
             let mut out = Map::new();
             for (key, value) in fields {
+                let path = if path.is_empty() {
+                    key.clone()
+                } else {
+                    format!("{path}.{key}")
+                };
                 match port.get(key) {
                     Some(port_value) => {
-                        out.insert(key.clone(), strip(value, port_value, allowed));
+                        out.insert(key.clone(), strip(value, port_value, &path, absent));
                     }
-                    None if key == "alternative" && allowed.contains(&"alternative") => assert!(
+                    None if path.ends_with("alternative") && absent.contains(&path.as_str()) => assert!(
                         value["salt"] == "your-salt-string" && value["length"] == "your-length-integer",
                         "PHP's `alternative` connection changed: {value}"
                     ),
-                    None if allowed.contains(&key.as_str()) => {}
-                    None => panic!("PHP's value has `{key}`, which this crate's doesn't: {value}"),
+                    None if absent.contains(&path.as_str()) => {}
+                    None => panic!("PHP's value has `{path}`, which this crate's doesn't: {value}"),
                 }
             }
             Value::Object(out)
@@ -696,17 +768,33 @@ fn strip(php: &Value, port: &Value, allowed: &[&str]) -> Value {
     }
 }
 
-/// A value of this crate restricted to the keys PHP's value has.
-fn within(value: &Value, shape: &Value) -> Value {
+/// A value of this crate restricted to the keys PHP's value has. A key PHP's value lacks is left
+/// out only when `extra` names it; any other fails the test.
+fn within(value: &Value, shape: &Value, extra: &[&str]) -> Value {
     match (value, shape) {
         (Value::Object(fields), Value::Object(shape)) => Value::Object(
             fields
                 .iter()
-                .filter(|(key, _)| shape.contains_key(*key))
-                .map(|(key, value)| (key.clone(), within(value, &shape[key])))
+                .filter_map(|(key, value)| match shape.get(key) {
+                    Some(shape) => Some((key.clone(), within(value, shape, extra))),
+                    None if extra.contains(&key.as_str()) => None,
+                    None => panic!("this crate's value has `{key}`, which PHP's doesn't: {value}"),
+                })
                 .collect(),
         ),
         _ => value.clone(),
+    }
+}
+
+/// PHP's `inspect` of the base connection, with the class this crate's type has in its place.
+fn as_port_class(expected: Value) -> Value {
+    match expected["class"].as_str() {
+        Some("Hashids\\Hashids") => {
+            let mut expected = expected;
+            expected["class"] = json!(HASHIDS);
+            expected
+        }
+        _ => expected,
     }
 }
 
@@ -733,29 +821,24 @@ impl Case {
         )
     }
 
-    /// The handle a step works on: `h1` by default, a handle name, or `{"$step": n}`. `None` when a
-    /// `{"$step": n}` reference names a step that returned no handle.
+    /// The handle a step works on: `h1` unless its target says `{"$step": n}`. `None` when that
+    /// step returned no handle.
     fn target(&self, step: usize) -> Option<usize> {
-        match &self.steps[step]["target"] {
-            Value::String(name) => name[1..]
-                .parse()
-                .ok()
-                .filter(|handle| *handle < self.handles.len()),
-            Value::Object(reference) => {
-                let created = usize::try_from(reference["$step"].as_u64().expect("$step")).unwrap();
-                (1..self.created.len()).find(|handle| self.created[*handle] == created)
-            }
-            _ => Some(1),
-        }
+        let Value::Object(reference) = &self.steps[step]["target"] else {
+            return Some(1);
+        };
+        let created = usize::try_from(reference["$step"].as_u64().expect("$step")).unwrap();
+        (1..self.created.len()).find(|handle| self.created[*handle] == created)
     }
 
     /// The step a reference names: `{"$step": n}`, or `{"handle": "hN"}`, which is the step PHP
-    /// first returned that handle at.
+    /// first returned that handle at. Anything else refers to nothing.
     fn referenced(&self, value: &Value) -> Option<usize> {
         match value.get("$step") {
             Some(Value::Number(index)) => Some(usize::try_from(index.as_u64().expect("$step")).unwrap()),
             _ => {
-                (0..self.steps.len()).find(|step| self.steps[*step]["php"]["ok"]["handle"] == value["handle"])
+                let name = value.get("handle")?.as_str()?;
+                (0..self.steps.len()).find(|step| self.steps[*step]["php"]["ok"]["handle"] == name)
             }
         }
     }
@@ -790,104 +873,145 @@ impl Case {
         self.created.push(step);
     }
 
-    /// Builds the manager. With an application, its boot must say the same thing.
+    /// The application's manager. With an application, boot says the same thing as the manager's
+    /// constructor; without one, PHP's config has a value this crate's can't hold.
     async fn built(&mut self) -> Built {
         if self.built.is_none() {
-            let built = match self.section.port_config() {
-                Some(config) => match HashidsManager::new(&config) {
-                    Ok(manager) => Built::Manager(manager),
-                    Err(error) => Built::Failed(error),
+            let (group, id) = (self.group.clone(), self.id.clone());
+            let built = match self.application.as_ref() {
+                Some(application) => match application.boot().await {
+                    Ok(()) => Built::Manager(application.resolve::<HashidsManager>().await.into()),
+                    Err(boot) => {
+                        let config = self
+                            .section
+                            .port_config()
+                            .expect("an application holds a section this crate can express");
+                        let error = HashidsManager::new(&config)
+                            .expect_err("the application didn't boot, so its manager isn't built");
+                        assert!(
+                            boot.to_string().contains(&error.to_string()),
+                            "{group}/{id}: boot failed with `{boot}` where the manager says {error}"
+                        );
+                        Built::Refused {
+                            error,
+                            boot: boot.to_string(),
+                        }
+                    }
                 },
                 None => Built::Unrepresentable(self.section.problem().expect("a problem")),
             };
-            if let Some(application) = &self.application {
-                match application.boot().await {
-                    Ok(()) => assert!(
-                        matches!(built, Built::Manager(_)),
-                        "{}/{}: the application booted where the manager says {built}",
-                        self.group,
-                        self.id
-                    ),
-                    Err(error) => assert!(
-                        error.to_string().contains(&built.to_string()),
-                        "{}/{}: boot failed with `{error}` where the manager says {built}",
-                        self.group,
-                        self.id
-                    ),
-                }
-            }
             self.built = Some(built);
         }
         self.built.clone().expect("built")
     }
 
-    /// The connection a handle stands for.
-    fn connection(&self, handle: usize) -> Result<Hashids, Refusal> {
-        match self.handles[handle].as_ref().expect("a handle") {
-            Handle::Connection {
-                name: _,
-                instance: Some(copy),
-            } => Ok((**copy).clone()),
-            Handle::Connection { name, instance: None } => {
-                self.built.as_ref().expect("built").connection(name)
-            }
-            Handle::Built(options) => options.build().map_err(Refusal::Invalid),
-            other => panic!("a connection, not {other:?}"),
+    /// A connection by name in the manager `source` names.
+    fn connection_of(&self, source: Source, name: &str) -> Result<&Hashids, Refusal> {
+        match source {
+            Source::App => self.built.as_ref().expect("built").connection(name),
+            Source::Second(owner) => match self.handles[owner].as_ref().expect("a handle") {
+                Handle::Second(manager) => manager.connection(name).map_err(Refusal::from),
+                other => panic!("a second manager, not {other:?}"),
+            },
         }
     }
 
-    /// What PHP's `inspect` shows for a connection of this crate, read from the connection: its
-    /// minimum length, and PHP's salt when the connection gives that salt's hashes.
-    fn inspect(&self, step: usize, handle: usize) -> Result<Value, Refusal> {
-        let connection = self.connection(handle)?;
-        let alphabet = match self.handles[handle].as_ref().expect("a handle") {
-            Handle::Built(options) => options.alphabet.clone(),
-            Handle::Connection { name, .. } => {
-                self.section
-                    .options(name)
-                    .map_err(Refusal::Unrepresentable)?
-                    .alphabet
+    /// The connection a handle stands for: the instance itself, where this crate keeps one.
+    fn instance(&self, handle: usize) -> Option<&Hashids> {
+        match self.handles[handle].as_ref()? {
+            Handle::Connection {
+                source,
+                name,
+                copy: Some(copy),
+            } => {
+                // A copy of the connection of that name: the same settings and hashes, never the
+                // instance a manager keeps (laravel-hashids.provider.connection).
+                let kept = self
+                    .connection_of(*source, name)
+                    .expect("the connection a copy was made from");
+                assert!(
+                    !std::ptr::eq(copy.as_ref(), kept),
+                    "{}/{id}: the container or the facade gave the manager's own instance",
+                    self.group,
+                    id = self.id
+                );
+                assert_eq!(copy.encode_one(1), kept.encode_one(1));
+                assert_eq!(copy.min_length(), kept.min_length());
+                Some(copy)
             }
-            _ => unreachable!("a connection"),
+            Handle::Connection { source, name, .. } => self.connection_of(*source, name).ok(),
+            Handle::Built { instance, .. } => Some(instance),
+            _ => None,
+        }
+    }
+
+    /// A connection to call, as this crate holds it.
+    fn connection(&self, handle: usize) -> Result<Hashids, Refusal> {
+        match self.instance(handle) {
+            Some(instance) => Ok(instance.clone()),
+            None => match self.built.as_ref().and_then(Built::refusal) {
+                Some(refusal) => Err(refusal),
+                None => panic!("{}/{}: no connection to call", self.group, self.id),
+            },
+        }
+    }
+
+    /// What PHP's `inspect` shows for a connection of this crate, read from where its settings
+    /// are: the options it was built from, or the application's config. The instance must give the
+    /// hashes of those settings.
+    fn inspect(&self, handle: usize) -> Result<Value, Refusal> {
+        let instance = self.instance(handle).expect("a connection handle");
+        let (salt, alphabet) = match self.handles[handle].as_ref().expect("a handle") {
+            Handle::Built { options, .. } => (options.salt.clone(), options.alphabet.clone()),
+            Handle::Connection { name, .. } => {
+                // A copy was made from the connection of that name, so its settings are that
+                // connection's.
+                let options = self.options(name)?;
+                (options.salt, options.alphabet)
+            }
+            other => panic!("a connection, not {other:?}"),
         };
-        let salt = self.steps[step]["php"]["ok"]["salt"].as_str().unwrap_or("");
-        let same_salt = Options::new()
-            .salt(salt)
-            .min_length(connection.min_length())
+        let expected = Options::new()
+            .salt(&salt)
+            .min_length(instance.min_length())
             .alphabet(alphabet)
             .build()
-            .is_ok_and(|expected| expected.encode_one(1) == connection.encode_one(1));
+            .expect("settings this crate accepts");
+        assert_eq!(
+            expected.encode_one(1),
+            instance.encode_one(1),
+            "{}/{}: the instance isn't built from the settings reported for it",
+            self.group,
+            self.id
+        );
         Ok(json!({
-            "class": "Hashids\\Hashids",
-            "salt": if same_salt { salt } else { "<another salt>" },
-            "min_hash_length": connection.min_length(),
+            "class": HASHIDS,
+            "salt": salt,
+            "min_hash_length": instance.min_length(),
         }))
     }
 
     /// The handle an argument of `same` names: `{"$step": n}` is what step `n` returned, and
-    /// `{"handle": "hN"}` is PHP's handle, which this crate gave at the step PHP first named it.
+    /// `{"handle": "h1"}` is the application's manager.
     fn handle_of(&self, value: &Value) -> Option<usize> {
-        if value["handle"] == "h1" {
-            return Some(1);
+        match value.get("handle").and_then(Value::as_str) {
+            Some("h1") => Some(1),
+            _ => self
+                .referenced(value)
+                .and_then(|created| self.handle_for(created)),
         }
-        self.referenced(value)
-            .and_then(|created| self.handle_for(created))
     }
 
-    /// PHP's `===` for two handles. One name is one connection in a manager; the container's
-    /// `Hashids` and the facade's `connection()` are copies with the same settings, so they are the
-    /// same connection here, where PHP has the very instance.
-    fn same(&self, first: usize, second: usize) -> bool {
-        match (
-            self.handles[first].as_ref().expect("a handle"),
-            self.handles[second].as_ref().expect("a handle"),
-        ) {
-            (Handle::Manager, Handle::Manager) | (Handle::Config, Handle::Config) => true,
-            (Handle::Second(_), Handle::Second(_)) | (Handle::Built(_), Handle::Built(_)) => first == second,
-            (Handle::Connection { name: first, .. }, Handle::Connection { name: second, .. }) => {
-                first == second
-            }
-            _ => false,
+    /// PHP's `===` for two handles: whether this crate has the very same instance.
+    fn same(&self, first: usize, second: usize) -> Option<bool> {
+        use Handle::*;
+        match (self.handles[first].as_ref()?, self.handles[second].as_ref()?) {
+            (Manager, Manager) | (Config, Config) => Some(true),
+            (Second(first), Second(second)) => Some(Arc::ptr_eq(first, second)),
+            _ => Some(match (self.instance(first), self.instance(second)) {
+                (Some(first), Some(second)) => std::ptr::eq(first, second),
+                _ => false,
+            }),
         }
     }
 
@@ -1024,48 +1148,73 @@ impl Case {
     /// `provider_resolve`: what the container gives, as the handle it stands for.
     async fn resolve(&mut self, binding: &str) -> Result<Handle, Refusal> {
         let built = self.built().await;
-        let refusal = || built.refusal().expect("the manager wasn't built");
-        match binding {
+        if !matches!(built, Built::Manager(_)) {
+            return Err(built.refusal().expect("the manager wasn't built"));
+        }
+        let (group, id) = (self.group.clone(), self.id.clone());
+        let application = self
+            .application
+            .as_ref()
+            .expect("a provider step needs an application");
+        Ok(match binding {
             "hashids" | "Vinkla\\Hashids\\HashidsManager" => {
-                if !matches!(built, Built::Manager(_)) {
-                    return Err(refusal());
-                }
-                let application = self
-                    .application
-                    .as_ref()
-                    .expect("a provider step needs an application");
                 let first: Arc<HashidsManager> = application.resolve::<HashidsManager>().await.into();
-                let second: Arc<HashidsManager> = application.resolve::<HashidsManager>().await.into();
-                assert!(Arc::ptr_eq(&first, &second), "the manager is a singleton");
-                Ok(Handle::Manager)
+                let Built::Manager(second) = &built else {
+                    unreachable!("the manager was built")
+                };
+                assert!(
+                    Arc::ptr_eq(&first, second),
+                    "{group}/{id}: the manager is a singleton"
+                );
+                Handle::Manager
             }
             "hashids.connection" | "Hashids\\Hashids" => {
-                let Built::Manager(manager) = &built else {
-                    return Err(refusal());
-                };
-                let application = self
-                    .application
-                    .as_ref()
-                    .expect("a provider step needs an application");
                 let first: Arc<Hashids> = application.resolve::<Hashids>().await.into();
                 let second: Arc<Hashids> = application.resolve::<Hashids>().await.into();
-                assert!(Arc::ptr_eq(&first, &second), "`Hashids` is a singleton");
-                // A copy of the manager's default connection, as it was at boot: the same settings and
-                // hashes, not the same instance.
-                let default = manager.default_connection();
+                assert!(
+                    Arc::ptr_eq(&first, &second),
+                    "{group}/{id}: `Hashids` is a singleton"
+                );
+                // A copy of the manager's default connection as it was at boot: the same settings and
+                // hashes, not the same instance (laravel-hashids.provider.connection).
+                let default = built
+                    .connection(&built.default_name())
+                    .expect("the default connection");
                 assert_eq!(first.min_length(), default.min_length());
                 assert_eq!(first.encode_one(1), default.encode_one(1));
                 assert!(
                     !std::ptr::eq(first.as_ref(), default),
-                    "`Inject<Hashids>` is a copy; see laravel-hashids.provider.connection"
+                    "{group}/{id}: `Inject<Hashids>` is the manager's own instance; \
+                     laravel-hashids.provider.connection says it is a copy"
                 );
-                Ok(Handle::Connection {
-                    name: manager.default_name().to_owned(),
-                    instance: None,
-                })
+                Handle::Connection {
+                    source: Source::App,
+                    name: built.default_name(),
+                    copy: Some(first),
+                }
             }
             _ => unreachable!("a container binding: {binding}"),
-        }
+        })
+    }
+
+    /// A handle for the connection `name` in the manager `source` names, as the next handle.
+    fn note_connection(&mut self, step: usize, source: Source, name: &str) {
+        let default = match source {
+            Source::App => self.built.as_ref().expect("built").default_name(),
+            Source::Second(owner) => match self.handles[owner].as_ref().expect("a handle") {
+                Handle::Second(manager) => manager.default_name().to_owned(),
+                other => panic!("a second manager, not {other:?}"),
+            },
+        };
+        let name = if name.is_empty() { default } else { name.to_owned() };
+        self.created(
+            step,
+            Some(Handle::Connection {
+                source,
+                name,
+                copy: None,
+            }),
+        );
     }
 
     async fn step(&mut self, step: usize, diverged: &BTreeSet<String>) -> Outcome {
@@ -1092,9 +1241,9 @@ impl Case {
                 let expected = port
                     .as_ref()
                     .ok()
-                    .map(|port| strip(php_ok, port, CONFIG_ONLY))
+                    .map(|port| strip(php_ok, port, "", CONFIG_ABSENT))
                     .unwrap_or_else(|| php_ok.clone());
-                let ours = port.map(|port| Some(within(&port, php_ok)));
+                let ours = port.map(|port| Some(within(&port, php_ok, CONFIG_EXTRA)));
                 self.judge(step, ours, &expected, &php)
             }
             "manager_default_get" => {
@@ -1106,30 +1255,19 @@ impl Case {
                 self.judge(step, Ok(Some(ours)), php_ok, &php)
             }
             "manager_connection" | "manager_make_connection" => {
+                self.built().await;
                 let name = connection_name(args.first());
-                let second = match self.handles[target].as_ref() {
-                    Some(Handle::Second(manager)) if call == "manager_make_connection" => {
-                        Some(manager.clone())
-                    }
-                    _ => None,
+                let source = match self.handles[target].as_ref() {
+                    Some(Handle::Second(_)) if call == "manager_make_connection" => Source::Second(target),
+                    _ => Source::App,
                 };
-                let built = self.built().await;
-                let ours = match &second {
-                    Some(manager) => manager.connection(&name).map(|_| None).map_err(Refusal::from),
-                    None => built.connection(&name).map(|_| None),
-                };
-                let resolved = ours.as_ref().ok().map(|_| {
-                    let default = match (&second, &built) {
-                        (Some(manager), _) => manager.default_name().to_owned(),
-                        (None, built) => built.default_name(),
-                    };
-                    if name.is_empty() { default } else { name.clone() }
-                });
-                self.created(
-                    step,
-                    resolved.map(|name| Handle::Connection { name, instance: None }),
-                );
-                self.judge(step, ours, php_ok, &php)
+                let ours = self.connection_of(source, &name).map(|_| ());
+                if ours.is_ok() {
+                    self.note_connection(step, source, &name);
+                } else {
+                    self.created(step, None);
+                }
+                self.judge(step, ours.map(|_| None), php_ok, &php)
             }
             "manager_connection_config" => {
                 let name = match connection_name(args.first()) {
@@ -1150,9 +1288,9 @@ impl Case {
                 let expected = ours
                     .as_ref()
                     .ok()
-                    .map(|port| strip(php_ok, port, &["name"]))
+                    .map(|port| strip(php_ok, port, "", &["name"]))
                     .unwrap_or_else(|| php_ok.clone());
-                let ours = ours.map(|port| Some(within(&port, php_ok)));
+                let ours = ours.map(|port| Some(within(&port, php_ok, &[])));
                 self.judge(step, ours, &expected, &php)
             }
             "manager_connections" => {
@@ -1167,13 +1305,13 @@ impl Case {
                 self.leave(step, diverged)
             }
             "inspect" => {
-                let ours = self.inspect(step, target);
+                let ours = self.inspect(target);
                 let expected = ours
                     .as_ref()
                     .ok()
-                    .map(|port| strip(php_ok, port, INSPECT_ONLY))
+                    .map(|port| as_port_class(strip(php_ok, port, "", INSPECT_ABSENT)))
                     .unwrap_or_else(|| php_ok.clone());
-                let ours = ours.map(|port| Some(within(&port, php_ok)));
+                let ours = ours.map(|port| Some(within(&port, php_ok, &[])));
                 self.judge(step, ours, &expected, &php)
             }
             "encode" => {
@@ -1193,7 +1331,7 @@ impl Case {
                 let second = self.handle_of(&args[1]);
                 match (first, second) {
                     (Some(first), Some(second)) => {
-                        let ours = json!(self.same(first, second));
+                        let ours = json!(self.same(first, second).expect("two handles this crate returned"));
                         self.judge(step, Ok(Some(ours)), php_ok, &php)
                     }
                     _ => self.leave(step, diverged),
@@ -1215,30 +1353,30 @@ impl Case {
             }
             "handle_class" => {
                 let class = match self.handles[target].as_ref().expect("a handle") {
-                    Handle::Manager => "laravel_rust_hashids::HashidsManager",
-                    Handle::Second(_) => "laravel_rust_hashids::HashidsManager",
-                    Handle::Connection { .. } | Handle::Built(_) => "laravel_rust_hashids::Hashids",
+                    Handle::Manager | Handle::Second(_) => MANAGER,
+                    Handle::Connection { .. } | Handle::Built { .. } => HASHIDS,
                     Handle::Config => "laravel_rust_hashids::HashidsConfig",
                 };
-                let expected = match php_ok.as_str() {
-                    // PHP's probe subclass stands for a second manager, and for a class that is only named.
-                    Some("Vinkla\\Hashids\\HashidsManager" | "Conformance\\ProbeManager")
-                        if class.ends_with("HashidsManager") =>
-                    {
-                        json!(class)
-                    }
-                    Some("Hashids\\Hashids")
-                        if class.ends_with("Hashids") && !class.ends_with("HashidsManager") =>
-                    {
-                        json!(class)
-                    }
+                // PHP's probe subclass stands for a second manager, and for a class that is only named.
+                let expected = match (php_ok.as_str(), class) {
+                    (Some("Vinkla\\Hashids\\HashidsManager" | "Conformance\\ProbeManager"), MANAGER)
+                    | (Some("Hashids\\Hashids"), HASHIDS) => json!(class),
                     _ => php_ok.clone(),
                 };
                 self.judge(step, Ok(Some(json!(class))), &expected, &php)
             }
             "manager_new" => {
+                // A second manager, from the config the application holds.
                 let ours = match self.built().await {
-                    Built::Manager(manager) => Ok(Handle::Second(manager.clone())),
+                    Built::Manager(_) => {
+                        let config = self
+                            .section
+                            .port_config()
+                            .expect("the application's manager was built from this section");
+                        Ok(Handle::Second(Arc::new(
+                            HashidsManager::new(&config).expect("the manager's own settings"),
+                        )))
+                    }
                     other => Err(other.refusal().expect("a refusal")),
                 };
                 self.created(step, ours.clone().ok());
@@ -1247,8 +1385,15 @@ impl Case {
             "factory_make" | "manager_create_connection" => {
                 let ours = settings(&args[0])
                     .map_err(Refusal::Unrepresentable)
-                    .and_then(|options| options.build().map_err(Refusal::Invalid).map(|_| options))
-                    .map(|options| Handle::Built(Box::new(options)));
+                    .and_then(|options| {
+                        options
+                            .build()
+                            .map_err(Refusal::Invalid)
+                            .map(|instance| Handle::Built {
+                                options: Box::new(options.clone()),
+                                instance: Arc::new(instance),
+                            })
+                    });
                 self.created(step, ours.clone().ok());
                 self.judge(step, ours.map(|_| None), php_ok, &php)
             }
@@ -1257,19 +1402,13 @@ impl Case {
                 if method == "connection" {
                     let name = connection_name(args.get(1));
                     let built = self.built().await;
-                    let ours = built.connection(&name).map(|_| None);
-                    let resolved = ours.as_ref().ok().map(|_| {
-                        if name.is_empty() {
-                            built.default_name()
-                        } else {
-                            name.clone()
-                        }
-                    });
-                    self.created(
-                        step,
-                        resolved.map(|name| Handle::Connection { name, instance: None }),
-                    );
-                    return self.judge(step, ours, php_ok, &php);
+                    let ours = built.connection(&name).map(|_| ());
+                    if ours.is_ok() {
+                        self.note_connection(step, Source::App, &name);
+                    } else {
+                        self.created(step, None);
+                    }
+                    return self.judge(step, ours.map(|_| None), php_ok, &php);
                 }
                 let built = self.built().await;
                 let rest: Vec<Value> = args[1..]
@@ -1335,23 +1474,18 @@ impl Case {
                             .await
                         {
                             Ok(Facade::Value(value)) => Ok(Some(value)),
-                            Ok(Facade::Connection(returned)) => {
+                            Ok(Facade::Connection(copy)) => {
                                 let name = connection_name(rest.first());
-                                let built = self.built.as_ref().expect("built");
-                                let name = if name.is_empty() {
-                                    built.default_name()
-                                } else {
-                                    name
-                                };
-                                // What the facade gave is the manager's connection, by settings.
-                                let connection = built.connection(&name).expect("the connection");
-                                assert_eq!(returned.min_length(), connection.min_length());
-                                assert_eq!(returned.encode_one(1), connection.encode_one(1));
+                                // The facade's `connection()` is a copy of the manager's connection of
+                                // that name (laravel-hashids.provider.connection).
+                                let default = self.built.as_ref().expect("built").default_name();
+                                let name = if name.is_empty() { default } else { name };
                                 self.created(
                                     step,
                                     Some(Handle::Connection {
+                                        source: Source::App,
                                         name,
-                                        instance: Some(returned),
+                                        copy: Some(copy),
                                     }),
                                 );
                                 Ok(None)
@@ -1429,11 +1563,23 @@ async fn run(group: &str) {
             }
         }
     }
-    // A listed step that matched PHP is a stale entry.
+    // A listed step that matched PHP is a stale entry, and one whose case isn't in the fixtures ran
+    // nowhere: the fixtures are regenerated from `conformance/cases`.
+    let ids = cases(group)
+        .iter()
+        .map(|case| case["id"].as_str().expect("a case id").to_owned())
+        .collect::<BTreeSet<_>>();
     let mut seen = SEEN_DIVERGENCES.with(|seen| std::mem::take(&mut *seen.borrow_mut()));
-    for &(_, listed_id, listed_step, _) in DIVERGENCES.iter().filter(|(listed, ..)| *listed == group) {
+    for (listed_group, listed_id, listed_step, _) in DIVERGENCES.iter() {
+        if *listed_group != group {
+            continue;
+        }
         assert!(
-            seen.remove(&(group.to_owned(), listed_id.to_owned(), listed_step)),
+            ids.contains(*listed_id),
+            "{group}/{listed_id} is listed in DIVERGENCES and has no case"
+        );
+        assert!(
+            seen.remove(&(group.to_owned(), (*listed_id).to_owned(), *listed_step)),
             "{group}/{listed_id} step {listed_step} matched PHP: remove it from DIVERGENCES"
         );
     }

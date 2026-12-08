@@ -134,7 +134,7 @@
         "vlucas/phpdotenv": "v5.8.1",
         "voku/portable-ascii": "2.1.1"
     },
-    "cases": 328,
+    "cases": 332,
     "backend_differences": 4,
     "files": {
         "cases/*.json": "The cases of conformance/cases with PHP's result of each step in \"php\".",

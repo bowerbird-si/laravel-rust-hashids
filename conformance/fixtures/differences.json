@@ -325,6 +325,16 @@
             "reason": "A builder without state needs no object to pass around."
         },
         {
+            "ability": "laravel-hashids.manager.create-connection",
+            "ports": [
+                "rust",
+                "go"
+            ],
+            "php": "protected createConnection(array $config): the hook a subclass overrides to build a connection",
+            "port": "Rust: `HashidsManager::new` builds each connection with `Options::build` from its own settings, and an application can't substitute its own. Go: NewManager builds each connection with hashids.New from its own config, and an application can't substitute its own",
+            "reason": "Connections are immutable values built once at startup, so there is nothing to override at runtime"
+        },
+        {
             "ability": "laravel-hashids.manager.config-name",
             "ports": [
                 "rust"

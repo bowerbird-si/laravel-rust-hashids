@@ -89,6 +89,64 @@
             ]
         },
         {
+            "id": "u64-max",
+            "ability": "laravel-hashids.facade",
+            "description": "`Hashids::decode()` of the hash of the largest 64-bit unsigned integer, which PHP gives back as a decimal string.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "decode",
+                        "AOo9Ql5nQR1VO"
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551615"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "u64-max-twice",
+            "ability": "laravel-hashids.facade",
+            "description": "Two numbers at the top of the 64-bit range, encoded and decoded through the facade.",
+            "steps": [
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "encode",
+                        "18446744073709551615",
+                        "18446744073709551615"
+                    ],
+                    "php": {
+                        "ok": "nJXNYkpZY2O3JtyOgxWLGxY3Dy",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "facade_call",
+                    "args": [
+                        "decode",
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551615",
+                            "18446744073709551615"
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551615\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
             "id": "facade-connection-default",
             "ability": "laravel-hashids.facade.connection",
             "description": "`Hashids::connection()` with no argument.",

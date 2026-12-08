@@ -172,6 +172,7 @@ convert those before you encode.
 | `Hashids::reconnect()`, `Hashids::disconnect()` | Nothing. Every connection is built once, at boot, and never changes. |
 | `Hashids::extend($name, $closure)` | Nothing. Every connection is a `Hashids` built from its settings. |
 | A `driver` key in a connection | Nothing: it selects an `extend()` resolver. |
+| A `HashidsManager` subclass that overrides `createConnection()` | Nothing. `HashidsManager::new` builds every connection from its settings, once. |
 | `Hashids::setDefaultConnection($name)` | `hashids::connection(name)` for that call, or `HASHIDS_CONNECTION` for the application. |
 | `Hashids::getConnections()` | `manager.connection_names()`: every configured connection, not only the ones built so far. |
 | `Hashids::getFactory()`, `app('hashids.factory')` | `Options::build`. |

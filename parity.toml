@@ -32,12 +32,12 @@ hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
 # The number of cases in conformance/fixtures/cases/*.json (conformance/README.md states the rule).
-count = 329
+count = 332
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-05
+verified = 2026-12-08
 
 # One row per upstream ability. Each row's comment says what the fixtures and tests must show.
 # Derived alphabet, separators and guards for default and custom parameters (`inspect`).
@@ -341,6 +341,7 @@ reason = "PHP puts no limit on a hash's length: encode() returns every number's 
 tests = [
   "crates/core/src/tests.rs::a_hash_is_at_most_4096_bytes",
   "crates/core/tests/properties.rs::oversized_input_is_refused_whatever_it_holds",
+  "conformance/fixtures/cases/encode.json#too-long-hash",
 ]
 
 # PHP's 16 vectors, 12 and 13 character boundaries, `0000000000000`, upper and lower case.
@@ -424,6 +425,7 @@ reason = "A value above PHP_INT_MAX comes back as a decimal string; the others a
 tests = [
   "crates/core/src/tests.rs::numbers_above_u64_are_out_of_range_or_invalid",
   "conformance/fixtures/cases/decode.json#above-u64-max",
+  "conformance/fixtures/cases/decode.json#above-u64-max-then-one",
 ]
 
 # PHP's 16 vectors, `0000000000000`, two chunks.
@@ -859,11 +861,12 @@ tests = [
   "conformance/fixtures/cases/manager.json#call-encode-hex",
 ]
 
-# The factory receives the config including `name`.
+# No hook to override: every connection is built from its settings.
 [[ability]]
 id = "laravel-hashids.manager.create-connection"
-upstream = "Protected `createConnection(array $config)` calls `$this->factory->make($config)`"
-status = "covered"
+upstream = "Protected `createConnection(array $config)`: the hook a subclass overrides to build a connection"
+status = "diverged"
+reason = "The protected `createConnection(array $config)` is the hook a subclass overrides to build a connection. `HashidsManager::new` builds each connection with `Options::build` from its own settings, and an application can't substitute its own."
 tests = [
   "crates/laravel-rust-hashids/tests/conformance.rs::manager",
   "conformance/fixtures/cases/manager.json#create-connection",
@@ -984,6 +987,8 @@ tests = [
   "conformance/fixtures/cases/facade.json#encode-hex",
   "conformance/fixtures/cases/facade.json#decode-hex",
   "conformance/fixtures/cases/facade.json#root-is-manager",
+  "conformance/fixtures/cases/facade.json#u64-max",
+  "conformance/fixtures/cases/facade.json#u64-max-twice",
 ]
 
 # No argument (default), named, unknown name.
