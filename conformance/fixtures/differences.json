@@ -38,9 +38,9 @@
                 "rust",
                 "go"
             ],
-            "php": "An alphabet may contain a tab, a carriage return, NUL and other whitespace or control characters. A hash that ends with one of them then fails to decode, because decode() trims them.",
+            "php": "An alphabet may contain a tab, a carriage return, NUL and other whitespace or control characters. A hash that ends with one of the six characters decode() trims, such as a tab or a carriage return, then fails to decode; one that ends with a no-break space or a form feed still decodes.",
             "port": "Rejects an alphabet with any whitespace or control character. A space keeps PHP's own error.",
-            "reason": "Such an alphabet can't round-trip in PHP, and a control character in a URL is a mistake."
+            "reason": "Such an alphabet can make hashes that PHP can't decode again, and a control character in a URL is a mistake. One rule for all of them is simpler than a list of six."
         },
         {
             "ability": "hashids.construct.alphabet.max-length",
@@ -158,7 +158,7 @@
                 "rust",
                 "go"
             ],
-            "php": "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of every decoded hash picks a pair, so the cache grows with distinct inputs.",
+            "php": "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of each decoded hash picks a pair, so the cache can grow to one entry per character of the alphabet.",
             "port": "No cache: every shuffle is computed again, in a few hundred operations.",
             "reason": "Untrusted input must not grow memory."
         },
@@ -168,7 +168,7 @@
                 "rust"
             ],
             "php": "PHP puts no limit on a hash's length: encode() returns every number's digits and pads to any minimum, and decode() reads a hash of any length.",
-            "port": "A hash is at most 4096 bytes, on encode and on decode. More than 2048 numbers, or a hash above that size, is a TooLong error, refused before anything is allocated for it.",
+            "port": "A hash is at most 4096 bytes, on encode and on decode. More than 2048 numbers, or a hash above that size on decode, is a TooLong error before anything is allocated for it. On encode, a hash is refused as soon as it passes the size, with one number's digits of slack.",
             "reason": "Decode takes input from URLs: its work must be bounded whatever the input's length."
         },
         {

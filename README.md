@@ -18,17 +18,20 @@ Both give PHP's hashes, byte for byte, and are tested against fixtures that PHP 
 
 ## Quick start
 
-Add the crate from crates.io:
+Add the crates from crates.io:
 
 ```toml
 [dependencies]
+laravel-rust = "0.2"
 laravel-rust-hashids = "0.1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-`laravel-rust-hashids-core = "0.1"` is the algorithm alone, without Laravel.
+`laravel-rust-hashids-core = "0.1"` is the algorithm alone, without Laravel or `laravel-rust`.
 
-Register the provider, add a connection, and call the facade functions. The program needs `tokio` for
-`#[tokio::main]`; a Laravel for Rust application has a runtime already:
+Register the provider, add a connection, and call the facade functions. A Laravel for Rust
+application has `laravel-rust` and a runtime already; this program needs `tokio` for
+`#[tokio::main]`:
 
 ```rust
 //! Quick start: the README shows this program, and CI builds and runs it.
@@ -125,8 +128,9 @@ These apply to both crates.
 - Text is UTF-8 by type. PHP guesses the encoding of bytes that aren't UTF-8 and replaces each bad
   byte with `?`.
 - An alphabet needs 16 unique characters and can't contain a space, as in PHP. It also can't contain
-  another whitespace or control character: PHP accepts one, and then can't decode a hash that ends with
-  it. It can hold at most 256 unique characters, because decode shuffles the alphabet once per number.
+  another whitespace or control character. PHP accepts one, and then can't decode a hash that ends
+  with one of the six characters its `decode()` trims. An alphabet here has at most 256 unique
+  characters, because decode shuffles the alphabet once per number.
 - The minimum hash length is 0 to 1024. PHP has no limit, and a negative value pads nothing.
 - `GUARD_DIV`, `SEP_DIV` and the GMP and BCMath classes aren't public. The arithmetic is native and
   needs no PHP extension.
@@ -147,7 +151,9 @@ These apply to both crates.
   above that it's invalid. PHP returns numbers of any size as decimal strings.
 - `decode_hex` requires the marker digit and the chunk lengths `encode_hex` writes. PHP drops each
   number's first hex digit without looking, and throws a `TypeError` above `PHP_INT_MAX`.
-- Nothing is cached between calls. PHP's shuffle cache grows with every distinct hash it decodes.
+- Nothing is cached between calls. PHP's shuffle cache keeps one entry per (alphabet, salt) pair,
+  and the first character of each decoded hash picks the salt: it can grow to one entry per
+  character of the alphabet.
 - PHP's `multiByteSplit()` glues a line feed to the character before it. Here text is Unicode scalar
   values, which is also why a line feed in a salt is rejected.
 
@@ -285,7 +291,7 @@ The [guide](docs/index.md) covers routes, named connections and errors, and
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-78 tests · 332 PHP fixtures (counted by `kit readme`)
+80 tests · 332 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

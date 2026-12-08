@@ -12,10 +12,11 @@ First release, alpha.
 
 ### Added
 
-- `laravel-rust-hashids-core`: the Hashids algorithm of PHP's `hashids/hashids` 5.0.2, with the same
-  output for every input it takes, typed errors, and limits where PHP fails silently or without
-  bound: a hash is at most 4096 bytes, the minimum length is 0 to 1024, an alphabet has at most 256
-  unique characters and no whitespace or control character, and a salt has no line feed.
+- `laravel-rust-hashids-core`: the Hashids algorithm of PHP's `hashids/hashids` 5.0.2. Where both
+  take the input, it gives PHP's output, apart from the differences listed below. It has typed
+  errors, and limits where PHP fails silently or without bound: a hash is at most 4096 bytes, the
+  minimum length is 0 to 1024, an alphabet has at most 256 unique characters and no whitespace or
+  control character, and a salt has no line feed.
 - `laravel-rust-hashids`: the Laravel for Rust bridge of `vinkla/hashids` 14.0.0, on the core crate:
   a `HashidsConfig` section, a `HashidsManager` with named connections, `HashidsServiceProvider`, and
   facade functions where a failed decode is a `404`. The application boots only once every connection

@@ -149,8 +149,9 @@ pub async fn encode_one<N: Number>(number: N) -> laravel::Result<String> {
 ///
 /// # Errors
 ///
-/// A `404` when the hash fails the default connection's checks: it's empty, edited, too long, or holds
-/// a number above `u64::MAX`. A `500` when `HashidsServiceProvider` isn't registered.
+/// A `404` when the hash isn't one the default connection produces: it's empty, too long, has
+/// whitespace around it, or holds a number above `u64::MAX`. A `500` when
+/// `HashidsServiceProvider` isn't registered.
 pub async fn decode(hash: &str) -> laravel::Result<Vec<u64>> {
     let hashids: Inject<Hashids> = laravel::resolve().await?;
     hashids.decode(hash).map_err(|_| laravel::abort(404))

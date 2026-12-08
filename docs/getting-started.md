@@ -52,6 +52,9 @@ The environment strips one matching pair of quotes around a value, and reads `nu
 `empty` and `(empty)`, in any letter case, as not set. A salt that starts and ends with the same
 quote, or that is one of those words, belongs in the configuration ([below](#a-named-connection)).
 
+A variable set to bytes that aren't valid UTF-8 stops the application when it boots. A salt that
+can't be read must not fall back to none; the error names the variable, not its value.
+
 Hashids is obfuscation, not encryption. A few hashes are enough to recover the alphabet, and a hash
 made with another salt can pass the checks and decode to another number instead of failing: PHP behaves
 the same. Hashids gives no integrity or authenticity, so authorize a decoded id as you would any other
@@ -193,13 +196,14 @@ The facade functions return `laravel::Result`, so `?` turns an error into a resp
 
 | Call | Fails when | Response |
 | --- | --- | --- |
-| `decode`, `decode_one`, `decode_hex` | the hash fails the connection's checks: it's empty, edited, too long, holds several numbers for `decode_one`, or a number out of range | `404 Not Found`, with no message |
+| `decode`, `decode_one`, `decode_hex` | the hash isn't one the connection produces: it's empty, too long, has whitespace around it, holds several numbers for `decode_one`, or a number out of range | `404 Not Found`, with no message |
 | `encode`, `encode_one`, `encode_hex` | there are no numbers, a number is negative, the hex isn't hex, or the hash would be longer than 4096 bytes | `500` |
 | `connection(name)` | no connection has that name | `500` |
 
 A hash in a URL is user input, so one that fails the checks is a missing page. A number that can't be
-encoded is a bug. The `404` isn't a tamper check: a hash from another salt or connection can pass the
-checks and give another id.
+encoded is a bug. The `404` isn't a tamper check: the checks accept any hash the connection produces,
+so a hash from another salt or connection passes them and gives another id, and so does a hash
+edited into another valid one.
 
 `Inject<Hashids>` and the manager return the typed errors of the core crate instead: `Error` (`Empty`,
 `Negative`, `NotHex`, `TooLong`, `InvalidHash`, `OutOfRange`, `CountMismatch`) and `ManagerError`

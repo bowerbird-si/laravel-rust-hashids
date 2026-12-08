@@ -30,8 +30,10 @@ functions are `async`, so each call ends in `.await`.
 
 Outside a handler, `laravel::resolve::<HashidsManager>().await?` gives the manager.
 
-The facade's `decode`, `decode_one` and `decode_hex` turn every failure into `404 Not Found`, where
-PHP returns `[]` or `''`. Code that checked for an empty result no longer needs to:
+The facade's `decode`, `decode_one` and `decode_hex` turn every failed decode into `404 Not Found`,
+where PHP returns `[]` or `''`. Without `HashidsServiceProvider` they are a `500`, like any call on
+an application that lacks its configuration. Code that checked for an empty result no longer needs
+to:
 
 ```php
 $numbers = Hashids::decode($hash);
@@ -155,7 +157,7 @@ Where PHP returns `''` or `[]`, Rust returns an error:
 | `TooLong` | a hash longer than 4096 bytes | no limit |
 | `InvalidHash` | a hash this configuration doesn't produce, or whitespace around it | `[]`, after trimming |
 | `OutOfRange` | a number above the requested type, `u64::MAX` for `decode` | a decimal string |
-| `CountMismatch` | `decode_one` got zero or several numbers | an array of another length |
+| `CountMismatch` | `decode_one` got several numbers; an empty hash is `Empty` | an array of another length |
 
 Settings PHP accepts and Rust rejects are a `ConfigError`: a salt with a line feed, a minimum length
 above 1024, or an alphabet with whitespace, a control character, or more than 256 unique characters.

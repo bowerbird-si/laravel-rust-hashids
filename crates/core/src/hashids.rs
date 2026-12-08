@@ -124,9 +124,10 @@ impl Hashids {
 
     /// Decodes a hash into its numbers. PHP: `decode($hash)`.
     ///
-    /// The hash has to pass this value's checks: an edited character or whitespace around it is
-    /// [`Error::InvalidHash`]. PHP trims whitespace first and returns `[]`. A hash made with another
-    /// salt can pass the checks and decode to other numbers. Hashids doesn't authenticate a hash, so a
+    /// The hash has to be one this value produces: its numbers are encoded again, and the result has to
+    /// be the same hash. One that isn't, or that has whitespace around it, is [`Error::InvalidHash`]. PHP
+    /// trims whitespace first and returns `[]`. Any hash this value produces passes: one made with
+    /// another salt can pass too, and decode to other numbers. Hashids doesn't authenticate a hash, so a
     /// decoded id still needs authorization.
     ///
     /// # Errors
@@ -900,7 +901,7 @@ mod internal_tests {
     #[test]
     fn no_shuffle_cache_grows_with_decodes() {
         // PHP remembers every shuffle salt an instance sees; the first character of each decoded
-        // hash picks one, so memory grows with distinct inputs. A `Hashids` has nothing to grow:
+        // hash picks one, so memory grows with the alphabet. A `Hashids` has nothing to grow:
         // the destructuring fails to compile when a field is added, and then this test decides
         // with it whether that field may grow.
         let hashids = Hashids::default();

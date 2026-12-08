@@ -337,7 +337,7 @@ tests = [
 id = "hashids.max-hash-bytes"
 upstream = "No limit on a hash's length, in `encode`, `encodeHex` or `decode`"
 status = "diverged"
-reason = "PHP puts no limit on a hash's length: encode() returns every number's digits and pads to any minimum, and decode() reads a hash of any length. A hash is at most 4096 bytes, on encode and on decode. More than 2048 numbers, or a hash above that size, is a TooLong error, refused before anything is allocated for it."
+reason = "PHP puts no limit on a hash's length: encode() returns every number's digits and pads to any minimum, and decode() reads a hash of any length. A hash is at most 4096 bytes, on encode and on decode. More than 2048 numbers, or a hash above that size on decode, is a TooLong error before anything is allocated for it. On encode, a hash is refused as soon as it passes the size, with one number's digits of slack."
 tests = [
   "crates/core/src/tests.rs::a_hash_is_at_most_4096_bytes",
   "crates/core/tests/properties.rs::oversized_input_is_refused_whatever_it_holds",
@@ -477,7 +477,7 @@ tests = [
 id = "hashids.shuffle.cache"
 upstream = "`$this->shuffledAlphabets[$key]` keeps every non-empty shuffle salt, without eviction"
 status = "diverged"
-reason = "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of every decoded hash picks a pair, so the cache grows with distinct inputs. No cache: every shuffle is computed again, in a few hundred operations."
+reason = "shuffle() remembers every (alphabet, salt) pair the instance sees. The first character of each decoded hash picks a pair, so the cache can grow to one entry per character of the alphabet. No cache: every shuffle is computed again, in a few hundred operations."
 tests = [
   "crates/core/src/hashids.rs::no_shuffle_cache_grows_with_decodes",
   "conformance/fixtures/cases/helpers.json#shuffle-cache-grows",
@@ -535,6 +535,7 @@ upstream = "`'default' => 'main'` in `config/hashids.php`"
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-hashids/src/tests.rs::the_shipped_config_has_one_connection",
   "crates/laravel-rust-hashids/tests/conformance.rs::config",
   "conformance/fixtures/cases/config.json#shipped",
   "conformance/fixtures/cases/config.json#app-default-only",
@@ -886,10 +887,12 @@ tests = [
   "conformance/fixtures/cases/manager.json#config-name",
 ]
 
-# The three container entries after boot.
+# The manager and a connection binding after boot. PHP binds three: the factory is
+# `laravel-hashids.provider.factory`, and the connection binding's identity is
+# `laravel-hashids.provider.connection`.
 [[ability]]
 id = "laravel-hashids.provider.register"
-upstream = "`HashidsServiceProvider::register()` calls `registerFactory()`, `registerManager()`, `registerBindings()`"
+upstream = "`HashidsServiceProvider::register()` calls `registerManager()` and `registerBindings()` for `hashids` and `hashids.connection`; `registerFactory()` is `laravel-hashids.provider.factory`"
 status = "covered"
 core = true
 tests = [

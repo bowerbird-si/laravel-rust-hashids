@@ -95,9 +95,9 @@ pub enum Error {
     NotHex,
     /// The hash is longer than 4096 bytes. PHP has no limit.
     TooLong,
-    /// The hash failed this value's checks: an edited character, whitespace around it, or a number
-    /// above `u128::MAX`. A hash made with another salt can pass the checks and decode to other
-    /// numbers. PHP returns `[]`.
+    /// The hash isn't one this value produces: its numbers don't encode back to it, whitespace is
+    /// around it, or a number is above `u128::MAX`. A hash made with another salt can pass the checks
+    /// and decode to other numbers. PHP returns `[]`.
     InvalidHash,
     /// The hash is valid but holds a number above the requested type's range: above `u64::MAX` for
     /// [`decode`](crate::Hashids::decode), or above `i64::MAX` for `decode_one::<i64>`. PHP returns a
