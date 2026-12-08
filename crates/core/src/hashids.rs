@@ -869,7 +869,8 @@ mod internal_tests {
                 args[0].as_str().expect("an input"),
                 chars(args[1].as_str().expect("an alphabet")),
             );
-            let positions: Option<Vec<u16>> = input
+            // Each character's position in the alphabet, or `None` for one that isn't in it.
+            let positions: Vec<Option<u16>> = input
                 .chars()
                 .map(|c| {
                     alphabet
@@ -878,22 +879,16 @@ mod internal_tests {
                         .map(|position| position as u16)
                 })
                 .collect();
-            let php = &step["php"]["ok"];
-            match positions {
-                Some(positions) => {
-                    let number = unhash(alphabet.len(), positions).expect("a number");
-                    let expected = match php {
-                        serde_json::Value::Number(number) => {
-                            Some(u128::from(number.as_u64().expect("a number")))
-                        }
-                        serde_json::Value::String(text) => text.parse::<u128>().ok(),
-                        _ => None,
-                    };
-                    assert_eq!(expected, Some(number), "unhash({args:?})");
-                }
-                // An unknown character: PHP reads its position as false, which is 0.
-                None => assert!(php == 0 || php == "0", "unhash({args:?})"),
-            }
+            let php = match &step["php"]["ok"] {
+                serde_json::Value::Number(number) => u128::from(number.as_u64().expect("a number")),
+                serde_json::Value::String(text) => text.parse().expect("PHP's number"),
+                other => panic!("unhash({args:?}): PHP gave {other}"),
+            };
+            // PHP reads an unknown character's position as `false`, which counts as 0. Here `decode`
+            // refuses such a hash before it reads a position (`tests/conformance.rs`, which runs
+            // `decode/unknown-ascii` and `decode/unknown-multibyte`).
+            let as_php = positions.iter().copied().map(Option::unwrap_or_default);
+            assert_eq!(unhash(alphabet.len(), as_php), Some(php), "unhash({args:?})");
         }
     }
 

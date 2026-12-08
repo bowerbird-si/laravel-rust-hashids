@@ -493,10 +493,12 @@ tests = [
   "conformance/fixtures/cases/helpers.json#hash-vectors",
 ]
 
-# Direct calls, including unknown characters on both backends and values above `PHP_INT_MAX`.
+# Direct calls with ints, strings above `PHP_INT_MAX`, zero, one-character alphabets. An unknown
+# character has position `false` in PHP, which counts as 0: the test asserts PHP's value for those
+# too. Here `decode` refuses such a hash before it reads a position (`hashids.decode.invalid`).
 [[ability]]
 id = "hashids.unhash"
-upstream = "Protected `unhash(string $input, string $alphabet): int|string`; an unknown character has position `false`"
+upstream = "Protected `unhash(string $input, string $alphabet): int|string`"
 status = "covered"
 tests = [
   "crates/core/src/hashids.rs::unhash_vectors_match_php",

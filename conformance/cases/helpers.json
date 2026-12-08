@@ -212,6 +212,20 @@
         {
           "call": "unhash",
           "args": [
+            "b?",
+            "ab"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
+            "?b",
+            "ab"
+          ]
+        },
+        {
+          "call": "unhash",
+          "args": [
             "",
             ""
           ]

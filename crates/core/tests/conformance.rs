@@ -475,9 +475,17 @@ fn run(group: &str) {
                 }
                 "encode_hex" => {
                     let hex = args[0].as_str().expect("hexadecimal text");
+                    // PHP returns `''` for no input and for a character outside the hex digits. The
+                    // error says which it is.
+                    let expected = if hex.is_empty() {
+                        Error::Empty
+                    } else {
+                        Error::NotHex
+                    };
                     match case.hashids(step).encode_hex(hex) {
                         Ok(hash) => assert_eq!(php["ok"], Value::String(hash), "{}", case.context(step)),
                         Err(error @ (Error::Empty | Error::NotHex)) => {
+                            assert_eq!(error, expected, "{}: {error}", case.context(step));
                             assert_eq!(php["ok"], "", "{}: {error}", case.context(step));
                         }
                         Err(error) => panic!("{}: {error} while PHP gave {php}", case.context(step)),

@@ -301,6 +301,26 @@
                 {
                     "call": "unhash",
                     "args": [
+                        "b?",
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": "2"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
+                        "?b",
+                        "ab"
+                    ],
+                    "php": {
+                        "ok": "1"
+                    }
+                },
+                {
+                    "call": "unhash",
+                    "args": [
                         "",
                         ""
                     ],
