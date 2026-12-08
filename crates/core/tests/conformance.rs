@@ -168,9 +168,11 @@ fn argument(case: &Case<'_>, value: &Value) -> Value {
 #[derive(Debug, PartialEq)]
 enum Input {
     Numbers(Vec<u64>),
+    /// A negative integer, which this crate refuses with `Error::Negative` and PHP with `''`.
+    Negative(Vec<i64>),
     Empty,
-    /// PHP accepts it and this crate can't express it: a negative number, a float, `null`, a nested
-    /// array, or a digit string with a leading zero or above `u64::MAX`.
+    /// PHP accepts it and this crate's types refuse it: a float, `null`, a nested array, or a digit
+    /// string with a leading zero or above `u64::MAX`.
     Inexpressible,
 }
 
@@ -192,6 +194,7 @@ fn encode_input(args: &[Value]) -> Input {
         _ => args,
     };
     let mut numbers = Vec::with_capacity(list.len());
+    let mut signed = Vec::with_capacity(list.len());
     for value in list {
         let number = match value {
             Value::Number(number) => number.as_u64(),
@@ -206,9 +209,20 @@ fn encode_input(args: &[Value]) -> Input {
             _ => None,
         };
         let Some(number) = number else {
+            if let Some(negative) = value.as_i64().filter(|number| *number < 0) {
+                signed.push(negative);
+                continue;
+            }
             return Input::Inexpressible;
         };
         numbers.push(number);
+        signed.push(i64::try_from(number).unwrap_or(i64::MAX));
+    }
+    if numbers.is_empty() && !signed.is_empty() {
+        return Input::Negative(signed);
+    }
+    if signed.iter().any(|number| *number < 0) {
+        return Input::Negative(signed);
     }
     if numbers.is_empty() {
         Input::Empty
@@ -360,12 +374,15 @@ fn run(group: &str) {
                     match encode_input(&args) {
                         Input::Numbers(numbers) => match case.hashids(step).encode(&numbers) {
                             Ok(hash) => assert_eq!(php["ok"], Value::String(hash), "{}", case.context(step)),
-                            // The one divergence on this path: PHP caps nothing.
-                            Err(Error::TooLong) => assert!(
-                                case.ability == "hashids.max-hash-bytes" && php.get("ok").is_some(),
-                                "{}: the hash is too long while PHP gave {php}",
-                                case.context(step)
-                            ),
+                            // The one divergence on this path: PHP caps nothing, and returned the hash.
+                            Err(Error::TooLong) => {
+                                assert_eq!(case.ability, "hashids.max-hash-bytes", "{}", case.context(step));
+                                assert!(
+                                    php["ok"].as_str().is_some_and(|hash| hash.len() > MAX_HASH_BYTES),
+                                    "{}: the hash is too long while PHP gave {php}",
+                                    case.context(step)
+                                );
+                            }
                             Err(error) => panic!("{}: {error} while PHP gave {php}", case.context(step)),
                         },
                         Input::Empty => {
@@ -382,13 +399,45 @@ fn run(group: &str) {
                                 case.context(step)
                             );
                         }
-                        Input::Inexpressible => {
-                            // The compiler refuses it: `encode`'s compile_fail examples.
-                            assert!(
-                                php_rejected(php) || case.is_diverged(),
-                                "{}: PHP encoded input this crate can't express: {php}",
+                        Input::Negative(signed) => {
+                            assert_eq!(
+                                case.hashids(step).encode(&signed),
+                                Err(Error::Negative),
+                                "{}",
                                 case.context(step)
                             );
+                            assert_eq!(
+                                php["ok"],
+                                "",
+                                "{}: PHP returns an empty string for a negative number",
+                                case.context(step)
+                            );
+                        }
+                        Input::Inexpressible => {
+                            // The compiler refuses it: `encode`'s compile_fail examples. PHP refuses it
+                            // too under `encode.invalid`, and takes it under the type divergences.
+                            match case.ability {
+                                "hashids.encode.invalid" => assert!(
+                                    php_rejected(php),
+                                    "{}: PHP encoded input it refuses: {php}",
+                                    case.context(step)
+                                ),
+                                "hashids.encode.numeric-string"
+                                | "hashids.encode.coercion"
+                                | "hashids.encode.big"
+                                | "hashids.encode.array-keys" => {}
+                                // A case that has PHP make the hash of a number above `u64::MAX`, to
+                                // decode it.
+                                "hashids.decode.big" => assert!(
+                                    php.get("ok").is_some(),
+                                    "{}: PHP didn't make the hash this case decodes: {php}",
+                                    case.context(step)
+                                ),
+                                other => panic!(
+                                    "{}: input this crate can't express isn't a divergence of {other}",
+                                    case.context(step)
+                                ),
+                            }
                             skipped += 1;
                         }
                     }
@@ -467,13 +516,22 @@ fn check_decode_error(case: &Case<'_>, step: usize, hash: &str, error: Error, ph
         );
         assert_eq!(error, Error::TooLong, "{context}: PHP gave {php}");
     } else if php.get("throws").is_some() {
-        // PHP throws when a decoded number above PHP_INT_MAX reaches dechex(). Here the hash is one
-        // without the marker, and nothing throws.
-        assert!(case.is_diverged(), "{context}: {error} where PHP throws {php}");
+        // PHP throws TypeError when a decoded number above PHP_INT_MAX reaches dechex(). Here the
+        // hash has no marker, and nothing throws.
+        assert_eq!(
+            case.ability, "hashids.decode.hex.big-typeerror",
+            "{context}: {error} where PHP throws {php}"
+        );
+        assert_eq!(php["throws"]["class"], "TypeError", "{context}: PHP throws {php}");
         assert_eq!(error, Error::InvalidHash, "{context}: PHP throws {php}");
+    } else if hash.is_empty() {
+        assert_eq!(error, Error::Empty, "{context}");
+        assert!(php_rejected(php), "{context}: PHP gave {php}");
     } else if php_rejected(php) {
-        assert!(
-            matches!(error, Error::Empty | Error::InvalidHash | Error::OutOfRange),
+        // PHP gives nothing for a hash whose numbers don't encode back to it.
+        assert_eq!(
+            error,
+            Error::InvalidHash,
             "{context}: {error} where PHP gave nothing"
         );
     } else if hash.trim_matches(|c| TRIMMED.contains(&c)) != hash {
@@ -485,6 +543,13 @@ fn check_decode_error(case: &Case<'_>, step: usize, hash: &str, error: Error, ph
     } else if php["ok"].as_array().is_some_and(|numbers| !numbers.is_empty()) {
         // PHP decodes numbers of any size. This crate returns them up to u64::MAX; above that a canonical
         // hash is out of range, and past u128::MAX it can't be checked.
+        assert!(
+            matches!(
+                case.ability,
+                "hashids.decode.big" | "hashids.decode.invalid" | "hashids.encode.big"
+            ),
+            "{context}: a hash PHP decodes to numbers above u64 under another ability"
+        );
         let sizes = php_numbers(&php["ok"]);
         assert!(
             sizes

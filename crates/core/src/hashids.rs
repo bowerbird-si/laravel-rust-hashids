@@ -41,8 +41,8 @@ const HEX_DIGITS: [u8; 16] = *b"0123456789abcdef";
 /// let hashids = Hashids::new("my salt")?;
 /// assert_eq!(hashids.encode(&[1, 2, 3])?, "1dSoHw");
 /// assert_eq!(hashids.decode("1dSoHw")?, [1, 2, 3]);
-/// // A hash made with another salt isn't this value's: it doesn't decode.
-/// assert_eq!(hashids.decode("o2fXhV"), Err(Error::InvalidHash));
+/// // This hash was made with another salt, and fails the checks. One that passes them
+/// // decodes, to other numbers.
 /// # Ok(())
 /// # }
 /// ```
@@ -94,8 +94,9 @@ impl Hashids {
     ///
     /// # Errors
     ///
-    /// [`Error::Empty`] for no numbers, [`Error::Negative`] for a negative number, and [`Error::TooLong`]
-    /// when there are more than 2048 numbers or the hash would be longer than 4096 bytes.
+    /// [`Error::Empty`] for no numbers; [`Error::TooLong`] for more than 2048 numbers, before any is
+    /// read; [`Error::Negative`] for a negative number; [`Error::TooLong`] again when the hash would be
+    /// longer than 4096 bytes.
     ///
     /// Only integers encode. PHP also takes digit strings, floats and booleans; here they don't compile:
     ///
@@ -145,8 +146,10 @@ impl Hashids {
     ///
     /// # Errors
     ///
-    /// What [`decode`](Self::decode) returns, then [`Error::CountMismatch`] when the hash holds several
-    /// numbers, and [`Error::OutOfRange`] when the number doesn't fit `N`.
+    /// First what [`decode`](Self::decode) returns for a hash that fails the checks ([`Error::Empty`],
+    /// [`Error::TooLong`], [`Error::InvalidHash`]). Then [`Error::CountMismatch`] when the hash holds
+    /// several numbers, before any number is narrowed. Then [`Error::OutOfRange`] for a number above
+    /// `u64::MAX`, and above `N`'s range.
     pub fn decode_one<N: Number>(&self, hash: &str) -> Result<N, Error> {
         let numbers = self.decode_all(hash)?;
         let [number] = numbers[..] else {
@@ -166,20 +169,21 @@ impl Hashids {
     ///
     /// # Errors
     ///
-    /// [`Error::Empty`] for an empty string, [`Error::NotHex`] for a character outside `0-9a-fA-F`,
-    /// [`Error::TooLong`] when the hash would be longer than 4096 bytes.
+    /// [`Error::Empty`] for an empty string; [`Error::TooLong`] for more than 2048 chunks, before the
+    /// digits are read; [`Error::NotHex`] for a character outside `0-9a-fA-F`; [`Error::TooLong`] again
+    /// when the hash would be longer than 4096 bytes.
     pub fn encode_hex(&self, hex: &str) -> Result<String, Error> {
         if hex.is_empty() {
             return Err(Error::Empty);
         }
         let bytes = hex.as_bytes();
-        if !bytes.iter().all(u8::is_ascii_hexdigit) {
-            return Err(Error::NotHex);
-        }
         // One chunk makes one number, so more than half the cap in chunks can't fit. Say so before the
-        // chunks are collected.
+        // digits are read or the chunks are collected.
         if bytes.len().div_ceil(12) > MAX_HASH_BYTES / 2 {
             return Err(Error::TooLong);
+        }
+        if !bytes.iter().all(u8::is_ascii_hexdigit) {
+            return Err(Error::NotHex);
         }
         let mut numbers = Vec::with_capacity(bytes.len().div_ceil(12));
         for chunk in bytes.chunks(12) {
@@ -484,7 +488,8 @@ impl Hashids {
         }
         // PHP replaces the guards with spaces and keeps the middle of two or three parts. A hash it
         // produces holds one or two guards: padding comes around them, and the lottery and the digits
-        // sit between them. Three guards or more never come out of encode().
+        // sit between them. So the body ends at the second guard. A hash with more guards fails too:
+        // at the end its numbers are encoded again and compared with the whole hash.
         let mut body = hash;
         let mut start = 0;
         let mut guards = 0;
@@ -493,14 +498,12 @@ impl Hashids {
                 continue;
             }
             guards += 1;
-            match guards {
-                1 => start = index + character.len_utf8(),
-                2 => {
-                    body = &hash[start..index];
-                    break;
-                }
-                _ => return Err(Error::InvalidHash),
+            if guards == 1 {
+                start = index + character.len_utf8();
+                continue;
             }
+            body = &hash[start..index];
+            break;
         }
         if guards == 1 {
             body = &hash[start..];
@@ -932,20 +935,31 @@ mod internal_tests {
     #[test]
     fn a_long_salt_keeps_only_its_first_256_code_points() {
         // No shuffle reads further: it turns over the salt fewer than `MAX_ALPHABET_LENGTH` times.
-        let long = Hashids::new(&"x".repeat(8 * 1024 * 1024)).unwrap();
-        let kept = Hashids::new(&"x".repeat(MAX_ALPHABET_LENGTH)).unwrap();
-        let numbers = [u64::MAX, 1, 2];
-        assert_eq!(long.encode_one(1_u32).unwrap(), kept.encode_one(1_u32).unwrap());
-        assert_eq!(long.encode(&numbers).unwrap(), kept.encode(&numbers).unwrap());
+        let prefix: String = (0..MAX_ALPHABET_LENGTH)
+            .map(|index| ['x', 'é', '日', '😀'][index % 4])
+            .collect();
+        let long = Hashids::new(&format!("{prefix}{}", "y".repeat(8 * 1024 * 1024))).unwrap();
+        let kept = Hashids::new(&prefix).unwrap();
         let Hashids { salt, .. } = &long;
-        assert!(salt.capacity() <= MAX_ALPHABET_LENGTH);
-        // The code points it keeps do matter.
+        let first: Vec<u32> = prefix.chars().map(u32::from).collect();
+        assert_eq!(salt.as_slice(), first.as_slice());
+        let numbers = [u64::MAX, 1, 2];
+        assert_eq!(long.encode(&numbers).unwrap(), kept.encode(&numbers).unwrap());
+        // The rest of the salt is still checked.
+        assert!(matches!(
+            Hashids::new(&format!("{prefix}\n")),
+            Err(ConfigError::SaltLineFeed)
+        ));
+        // The code points it keeps do matter: with the default alphabet a shuffle reads the first
+        // few dozen, so a change at index 32 changes every hash.
+        let other: String = prefix
+            .chars()
+            .enumerate()
+            .map(|(index, character)| if index == 32 { 'z' } else { character })
+            .collect();
         assert_ne!(
-            Hashids::new(&format!("y{}", "x".repeat(MAX_ALPHABET_LENGTH - 1)))
-                .unwrap()
-                .encode_one(1_u32)
-                .unwrap(),
-            kept.encode_one(1_u32).unwrap()
+            Hashids::new(&other).unwrap().encode(&numbers).unwrap(),
+            kept.encode(&numbers).unwrap()
         );
     }
 }

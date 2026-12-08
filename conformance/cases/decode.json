@@ -583,6 +583,28 @@
       ]
     },
     {
+      "id": "above-u64-max-then-one",
+      "ability": "hashids.decode.big",
+      "description": "A hash of a number above the 64-bit range, then a small one.",
+      "steps": [
+        {
+          "call": "encode",
+          "args": [
+            "18446744073709551616",
+            "1"
+          ]
+        },
+        {
+          "call": "decode",
+          "args": [
+            {
+              "$step": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "int-max-hash",
       "ability": "hashids.decode.big",
       "description": "The largest integer comes back as an integer.",

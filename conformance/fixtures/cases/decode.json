@@ -809,6 +809,43 @@
             ]
         },
         {
+            "id": "above-u64-max-then-one",
+            "ability": "hashids.decode.big",
+            "description": "A hash of a number above the 64-bit range, then a small one.",
+            "steps": [
+                {
+                    "call": "encode",
+                    "args": [
+                        "18446744073709551616",
+                        "1"
+                    ],
+                    "php": {
+                        "ok": "DErJYo5RYX8gZS5",
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551616\" to int loses precision"
+                        ]
+                    }
+                },
+                {
+                    "call": "decode",
+                    "args": [
+                        {
+                            "$step": 0
+                        }
+                    ],
+                    "php": {
+                        "ok": [
+                            "18446744073709551616",
+                            1
+                        ],
+                        "diagnostics": [
+                            "Deprecated: Implicit conversion from float-string \"18446744073709551616\" to int loses precision"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
             "id": "int-max-hash",
             "ability": "hashids.decode.big",
             "description": "The largest integer comes back as an integer.",

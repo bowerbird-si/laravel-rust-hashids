@@ -267,6 +267,12 @@ fn a_hash_is_at_most_4096_bytes() {
         hashids.encode_hex(&"f".repeat(12 * (MAX_HASH_BYTES / 2 + 1))),
         Err(Error::TooLong)
     );
+    // The size comes before the digits: an invalid character after too many chunks reads as `TooLong`.
+    assert_eq!(
+        hashids.encode_hex(&format!("{}!", "f".repeat(12 * (MAX_HASH_BYTES / 2 + 1)))),
+        Err(Error::TooLong),
+        "the size is refused before the digits are read"
+    );
     // Four-byte characters pad to the same byte limit: 1024 characters of 4 bytes.
     let wide = Options::new()
         .min_length(1024)

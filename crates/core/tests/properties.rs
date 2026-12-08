@@ -217,8 +217,9 @@ fn oversized_input_is_refused_whatever_it_holds() {
         let count = MAX_HASH_BYTES / 2 + 1 + rng.below(2_000) as usize;
         let numbers: Vec<u64> = (0..count).map(|_| rng.next()).collect();
         assert_eq!(hashids.encode(&numbers), Err(Error::TooLong));
+        // Hex digits with a character that isn't one: the size is refused before the digits are read.
         assert_eq!(
-            hashids.encode_hex(&rng.string(&b"0123456789abcdefABCDEF".map(char::from), 12 * count)),
+            hashids.encode_hex(&rng.string(&b"0123456789abcdefABCDEF!".map(char::from), 12 * count)),
             Err(Error::TooLong)
         );
         assert_eq!(
