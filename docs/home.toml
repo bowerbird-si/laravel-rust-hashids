@@ -1,0 +1,11 @@
+tagline = "Encode and decode short salted IDs with Hashids for Laravel for Rust."
+lead = "Encode one integer or a list of integers, and decode the resulting string with the same settings. Use named connections in Laravel for Rust 0.3, or use the core crate without the framework."
+install = "cargo add laravel-rust-hashids@0.2"
+
+[[feature]]
+title = "Named connections"
+text = "Give each group of IDs its own salt, alphabet, and minimum length."
+
+[[feature]]
+title = "Core crate without Laravel"
+text = "Use laravel-rust-hashids-core directly when you only need the encoding algorithm."

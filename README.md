@@ -22,12 +22,12 @@ Add the crates from crates.io:
 
 ```toml
 [dependencies]
-laravel-rust = "0.2"
-laravel-rust-hashids = "0.1"
+laravel-rust = "0.3"
+laravel-rust-hashids = "0.2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-`laravel-rust-hashids-core = "0.1"` is the algorithm alone, without Laravel or `laravel-rust`.
+`laravel-rust-hashids-core = "0.2"` is the algorithm alone, without Laravel or `laravel-rust`.
 
 Register the provider, add a connection, and call the facade functions. A Laravel for Rust
 application has `laravel-rust` and a runtime already; this program needs `tokio` for
@@ -286,7 +286,7 @@ The [guide](docs/index.md) covers routes, named connections and errors, and
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-hashids-core` | none | — | — | 1.99 |
-| `laravel-rust-hashids` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `laravel-rust-hashids` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

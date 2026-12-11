@@ -6,6 +6,34 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Requires `laravel-rust` 0.3 (was 0.2).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.3 (was 0.2).
+
+### Migration from 0.1
+
+Update both dependencies in `Cargo.toml`, keeping any existing feature flags.
+
+Before:
+
+```toml
+[dependencies]
+laravel-rust = "0.2"
+laravel-rust-hashids = "0.1"
+```
+
+After:
+
+```toml
+[dependencies]
+laravel-rust = "0.3"
+laravel-rust-hashids = "0.2"
+```
+
 ## [0.1.0] - 2026-12-08
 
 First release, alpha.
