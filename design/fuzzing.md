@@ -17,3 +17,14 @@ for target in decode decode_hex; do
         -max_len=8192 -max_total_time=300 -print_final_stats=1
 done
 ```
+
+## v0.2.1 smoke run
+
+On 2026-12-12, both targets ran on the release code at `a2fdc73` on Linux x86_64 with
+rustc 1.102.0-nightly (5f4effd57), cargo-fuzz 0.13.2, AddressSanitizer, and
+`-max_len=8192 -max_total_time=5`.
+
+| Target | Executions | Edges | Result |
+| --- | ---: | ---: | --- |
+| `decode` | 82,473 | 322 | No crash |
+| `decode_hex` | 104,466 | 365 | No crash |
