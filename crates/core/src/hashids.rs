@@ -251,20 +251,18 @@ impl Hashids {
         let mut unique: Vec<char> = Vec::with_capacity(alphabet.len().min(MAX_ALPHABET_LENGTH));
         let mut seen = HashSet::new();
         for character in alphabet.chars() {
-            if seen.insert(character) {
-                if unique.len() == MAX_ALPHABET_LENGTH {
-                    return Err(ConfigError::AlphabetTooLong {
-                        unique: MAX_ALPHABET_LENGTH + 1,
-                    });
-                }
+            if seen.insert(character) && unique.len() < MAX_ALPHABET_LENGTH {
                 unique.push(character);
             }
         }
-        if unique.len() < MIN_ALPHABET_LENGTH {
-            return Err(ConfigError::AlphabetTooShort { unique: unique.len() });
+        if seen.len() < MIN_ALPHABET_LENGTH {
+            return Err(ConfigError::AlphabetTooShort { unique: seen.len() });
         }
-        if unique.contains(&' ') {
+        if seen.contains(&' ') {
             return Err(ConfigError::AlphabetSpace);
+        }
+        if seen.len() > MAX_ALPHABET_LENGTH {
+            return Err(ConfigError::AlphabetTooLong { unique: seen.len() });
         }
         if let Some(character) = unique
             .iter()

@@ -167,7 +167,12 @@ fn alphabet_above_256_unique_is_rejected() {
     let alphabet = format!("{}{}", "\u{100}".repeat(1024), wide);
     assert_eq!(
         rejected(Options::new().alphabet(alphabet)),
-        ConfigError::AlphabetTooLong { unique: 257 }
+        ConfigError::AlphabetTooLong { unique: 512 }
+    );
+    let spaced = format!("{wide} ");
+    assert_eq!(
+        rejected(Options::new().alphabet(spaced)),
+        ConfigError::AlphabetSpace
     );
 }
 

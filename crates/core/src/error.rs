@@ -21,7 +21,7 @@ pub enum ConfigError {
     /// The alphabet has more than 256 unique characters. PHP has no limit.
     #[non_exhaustive]
     AlphabetTooLong {
-        /// The number of unique characters seen before rejecting the alphabet.
+        /// How many unique characters the alphabet has.
         unique: usize,
     },
     /// The alphabet contains whitespace or a control character other than a space. PHP accepts it, and

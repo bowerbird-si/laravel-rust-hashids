@@ -10,8 +10,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Fixed
 
-- Stop collecting alphabet characters at the 257th unique character, where the documented
-  256-character limit is exceeded.
+- Cap the collected alphabet buffer at 256 unique characters while preserving the `0.2.x`
+  `ConfigError::AlphabetSpace` precedence and exact `ConfigError::AlphabetTooLong.unique` count.
 
 ### Added
 
