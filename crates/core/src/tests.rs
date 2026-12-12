@@ -153,8 +153,7 @@ fn min_length_above_1024_is_rejected() {
 #[test]
 fn alphabet_above_256_unique_is_rejected() {
     let wide: String = ('\u{100}'..'\u{300}').collect();
-    let unique = wide.chars().collect::<std::collections::HashSet<_>>().len();
-    assert!(unique > 256, "{unique}");
+    assert_eq!(wide.chars().count(), 512);
     assert!(
         Options::new()
             .alphabet(wide.chars().take(256).collect::<String>())
@@ -163,6 +162,11 @@ fn alphabet_above_256_unique_is_rejected() {
     );
     assert_eq!(
         rejected(Options::new().alphabet(wide.chars().take(257).collect::<String>())),
+        ConfigError::AlphabetTooLong { unique: 257 }
+    );
+    let alphabet = format!("{}{}", "\u{100}".repeat(1024), wide);
+    assert_eq!(
+        rejected(Options::new().alphabet(alphabet)),
         ConfigError::AlphabetTooLong { unique: 257 }
     );
 }

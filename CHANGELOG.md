@@ -6,6 +6,17 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Fixed
+
+- Stop collecting alphabet characters at the 257th unique character, where the documented
+  256-character limit is exceeded.
+
+### Added
+
+- Check the provider's shipped config against the PHP fixtures and fuzz both decoders.
+
 ## [0.2.0] - 2026-12-11
 
 Requires `laravel-rust` 0.3 (was 0.2).

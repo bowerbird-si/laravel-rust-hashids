@@ -1529,9 +1529,14 @@ async fn run(group: &str) {
                 "{group}/{id} lists a divergence, but neither its ability {ability} nor one in DOCUMENTED_BY is `diverged`"
             );
         }
-        let parsed = Section::from_app_config(case.get("app_config"));
-        let intended = parsed.port_config();
-        let application = intended.is_some().then(|| application(intended));
+        let app_config = case.get("app_config");
+        let parsed = Section::from_app_config(app_config);
+        let application = if app_config.is_none() {
+            // Let the provider supply the shipped section, and compare it with the fixture below.
+            Some(application(None))
+        } else {
+            parsed.port_config().map(|config| application(Some(config)))
+        };
         let section = match &application {
             // The application holds the section: read it back instead of trusting what the harness meant to set.
             Some(application) => {

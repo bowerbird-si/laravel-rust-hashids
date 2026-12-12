@@ -4,3 +4,5 @@
 /fuzz/corpus/*/.*
 /conformance/fixtures/.lanes
 /conformance/php/.phpunit.cache
+
+/fuzz/artifacts

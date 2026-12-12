@@ -1,0 +1,26 @@
+[package]
+name = "laravel-rust-hashids-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-hashids-core = { path = "../crates/core" }
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_hex"
+path = "fuzz_targets/decode_hex.rs"
+test = false
+doc = false
+bench = false

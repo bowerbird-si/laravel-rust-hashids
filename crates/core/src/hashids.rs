@@ -248,10 +248,15 @@ impl Hashids {
             return Err(ConfigError::SaltLineFeed);
         }
         // PHP removes duplicates, keeping the first occurrence. It counts Unicode scalar values.
-        let mut unique: Vec<char> = Vec::with_capacity(alphabet.len().min(MAX_ALPHABET_LENGTH * 2));
+        let mut unique: Vec<char> = Vec::with_capacity(alphabet.len().min(MAX_ALPHABET_LENGTH));
         let mut seen = HashSet::new();
         for character in alphabet.chars() {
             if seen.insert(character) {
+                if unique.len() == MAX_ALPHABET_LENGTH {
+                    return Err(ConfigError::AlphabetTooLong {
+                        unique: MAX_ALPHABET_LENGTH + 1,
+                    });
+                }
                 unique.push(character);
             }
         }
@@ -260,9 +265,6 @@ impl Hashids {
         }
         if unique.contains(&' ') {
             return Err(ConfigError::AlphabetSpace);
-        }
-        if unique.len() > MAX_ALPHABET_LENGTH {
-            return Err(ConfigError::AlphabetTooLong { unique: unique.len() });
         }
         if let Some(character) = unique
             .iter()

@@ -290,7 +290,7 @@ The [guide](docs/index.md) covers routes, named connections and errors, and
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-80 tests · 332 PHP fixtures (counted by `kit readme`)
+80 tests · 332 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
