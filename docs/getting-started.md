@@ -8,12 +8,12 @@ Add the crate from crates.io:
 
 ```toml
 [dependencies]
-laravel-rust-hashids = "0.2"
+laravel-rust-hashids = "0.3"
 ```
 
-For the algorithm alone, without Laravel, `laravel-rust-hashids-core = "0.2"` is on crates.io too.
+For the algorithm alone, without Laravel, `laravel-rust-hashids-core = "0.3"` is on crates.io too.
 
-It needs `laravel-rust` 0.3 and Rust 1.99 or newer. It re-exports everything of
+It needs `laravel-rust` 0.4 and Rust 1.99 or newer. It re-exports everything of
 `laravel-rust-hashids-core`, the algorithm, so one dependency is enough.
 
 ## Register the provider
