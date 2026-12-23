@@ -1,7 +1,7 @@
 # laravel-rust-hashids
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-hashids/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-hashids/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-hashids?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-hashids) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-hashids?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-hashids) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20332%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-hashids/blob/main/crates/laravel-rust-hashids/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-hashids/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-hashids/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-hashids?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-hashids) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-hashids?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-hashids) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20332%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-hashids/blob/main/crates/laravel-rust-hashids/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`vinkla/hashids`](https://github.com/vinkla/laravel-hashids): encode integers into short salted strings and decode them back, with named connections, a manager and facade functions for Laravel for Rust.
@@ -22,12 +22,12 @@ Add the crates from crates.io:
 
 ```toml
 [dependencies]
-laravel-rust = "0.4"
-laravel-rust-hashids = "0.3"
+laravel-rust = "0.5"
+laravel-rust-hashids = "0.4"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-`laravel-rust-hashids-core = "0.3"` is the algorithm alone, without Laravel or `laravel-rust`.
+`laravel-rust-hashids-core = "0.4"` is the algorithm alone, without Laravel or `laravel-rust`.
 
 Register the provider, add a connection, and call the facade functions. A Laravel for Rust
 application has `laravel-rust` and a runtime already; this program needs `tokio` for
@@ -286,7 +286,7 @@ The [guide](docs/index.md) covers routes, named connections and errors, and
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-hashids-core` | none | — | — | 1.99 |
-| `laravel-rust-hashids` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-hashids` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
